@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:title" content="세종아크릴 3D 도면 미리보기">
+<meta property="og:description" content="손가락으로 360도 돌려보고 윗면·정면·아랫면까지 바로 확인하세요.">
+<title>아크릴 3D 미리보기</title>
+<meta name="theme-color" content="#EDF1F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080C10" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --paper:#EDF1F2; --paper-2:#E3E9EB; --card:#FFFFFF;
+    --ink:#0D1317; --ink-2:#4E5A64; --ink-3:#8593A0;
+    --line:#D9E0E4; --line-2:#E9EEF1;
+    --accent:#0A7C8C; --accent-2:#0F9CB0; --accent-soft:rgba(10,124,140,.10);
+    --mark:#A2701F; --mark-soft:rgba(162,112,31,.12);
+    --shadow:0 1px 2px rgba(13,19,23,.05), 0 12px 28px -20px rgba(13,19,23,.35);
+    --r:16px;
+    --stage-bg:#F7FAFA; --stage-grid:rgba(10,124,140,.075);
+    --dock-bg:rgba(250,252,252,.9);
+    --sans:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --cond:"Barlow Condensed", var(--sans);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#080C10; --paper-2:#0B1116; --card:#101820;
+      --ink:#E8EFF3; --ink-2:#96A5B1; --ink-3:#68757F;
+      --line:#1D2831; --line-2:#161F27;
+      --accent:#3FD2E6; --accent-2:#6FE4F3; --accent-soft:rgba(63,210,230,.13);
+      --mark:#D8A863; --mark-soft:rgba(216,168,99,.14);
+      --shadow:0 1px 2px rgba(0,0,0,.55), 0 18px 36px -24px rgba(0,0,0,.95);
+      --stage-bg:#0A1117; --stage-grid:rgba(63,210,230,.075);
+      --dock-bg:rgba(9,14,19,.9);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:15px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  }
+  b,strong{font-weight:700}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .sheet{max-width:1120px; margin:0 auto; padding:0 13px}
+
+  /* ---------- header ---------- */
+  .top{
+    padding:calc(16px + env(safe-area-inset-top)) 2px 14px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:14px;
+  }
+  .eyebrow{
+    display:flex; align-items:center; gap:7px;
+    font-family:var(--cond); font-size:11px; font-weight:600;
+    letter-spacing:.19em; text-transform:uppercase; color:var(--accent);
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:1px; background:var(--accent); transform:rotate(45deg)}
+  .eyebrow .sep{color:var(--ink-3); font-weight:400}
+  .titlerow{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:6px; flex-wrap:wrap}
+  h1{margin:0; font-size:23px; font-weight:700; letter-spacing:-.035em; line-height:1.2}
+  .spec{
+    font-family:var(--mono); font-size:12.5px; color:var(--ink-2);
+    display:flex; align-items:baseline; gap:2px; white-space:nowrap;
+  }
+  .spec b{font-size:15px; font-weight:600; color:var(--ink)}
+  .spec .x{color:var(--ink-3); margin:0 1px; font-size:11px}
+  .spec .u{color:var(--ink-3); font-size:10.5px; margin-left:3px}
+  .sub{margin:7px 0 0; font-size:12.5px; color:var(--ink-3); letter-spacing:-.01em}
+
+  .grid{display:flex; flex-direction:column; gap:12px}
+  .col{display:flex; flex-direction:column; gap:12px; min-width:0}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    box-shadow:var(--shadow); padding:14px;
+    min-width:0;
+  }
+  .card h2{
+    margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.02em;
+    color:var(--ink); display:flex; align-items:center; gap:7px;
+  }
+  .card h2:before{content:""; width:3px; height:11px; border-radius:2px; background:var(--accent)}
+  .h2note{font-family:var(--mono); font-size:10.5px; font-weight:500; color:var(--ink-3); letter-spacing:0; margin-left:auto}
+
+  /* ---------- stage ---------- */
+  .stage{padding:11px 11px 0; overflow:hidden}
+  .stagehead{display:flex; align-items:center; gap:8px; padding:1px 2px 9px; min-width:0}
+  .stagetag{
+    font-size:11.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+  }
+  .views{display:flex; gap:4px; margin-left:auto; flex:0 0 auto}
+  .views button{
+    font-family:var(--sans); font-size:11px; font-weight:600; color:var(--ink-3);
+    background:transparent; border:1px solid var(--line); border-radius:7px;
+    padding:4px 7px; cursor:pointer; letter-spacing:-.02em;
+  }
+  .views button.on{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+  .canvaswrap{
+    position:relative; border-radius:12px; overflow:hidden;
+    background:var(--stage-bg); border:1px solid var(--line-2);
+    height:clamp(258px, 40vh, 372px);
+  }
+  #view{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
+  #view.dragging{cursor:grabbing}
+  /* drafting crop marks */
+  .cm{position:absolute; width:11px; height:11px; border-color:var(--ink-3); opacity:.5; pointer-events:none}
+  .cm.tl{top:6px; left:6px; border-top:1px solid; border-left:1px solid}
+  .cm.tr{top:6px; right:6px; border-top:1px solid; border-right:1px solid}
+  .cm.bl{bottom:6px; left:6px; border-bottom:1px solid; border-left:1px solid}
+  .cm.br{bottom:6px; right:6px; border-bottom:1px solid; border-right:1px solid}
+  .zoombox{position:absolute; right:7px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:5px}
+  .zoombox button{
+    width:29px; height:29px; border-radius:8px; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); color:var(--ink-2);
+    font-size:16px; line-height:1; font-weight:600; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .zoombox button:active{background:var(--accent-soft); color:var(--accent)}
+  .hint{
+    position:absolute; left:8px; bottom:7px; font-size:10px; color:var(--ink-3);
+    letter-spacing:-.01em; pointer-events:none;
+  }
+
+  /* ---------- forms ---------- */
+  .forms{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .formbtn{
+    display:grid; grid-template-columns:22px 1fr; grid-template-rows:auto auto;
+    column-gap:8px; align-items:center; text-align:left;
+    background:transparent; border:1px solid var(--line); border-radius:11px;
+    padding:8px 9px; cursor:pointer; color:var(--ink);
+    font-family:var(--sans);
+  }
+  .formbtn .fi{grid-row:1/3; color:var(--ink-3); display:flex; align-items:center; justify-content:center}
+  .formbtn svg{width:20px; height:20px; display:block}
+  .formbtn .ft{font-size:12px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .formbtn .fsb{font-size:10px; color:var(--ink-3); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .formbtn.on{border-color:var(--accent); background:var(--accent-soft)}
+  .formbtn.on .fi{color:var(--accent)}
+  .formbtn.on .ft{color:var(--accent)}
+
+  /* ---------- dims ---------- */
+  .dims{display:flex; flex-direction:column; gap:11px}
+  .dim .dh{display:flex; align-items:center; justify-content:space-between; margin-bottom:1px}
+  .dim .dl{font-size:12px; color:var(--ink-2); letter-spacing:-.02em; font-weight:600}
+  .dim .dl b{font-family:var(--mono); font-size:10.5px; color:var(--accent); font-weight:600; margin-left:3px; letter-spacing:0}
+  .numbox{
+    display:inline-flex; align-items:baseline; gap:2px;
+    border:1px solid var(--line); border-radius:8px; padding:2px 6px 2px 7px;
+    background:var(--paper-2);
+  }
+  .numbox input{
+    width:52px; border:0; background:transparent; color:var(--ink);
+    font-family:var(--mono); font-size:13px; font-weight:600; text-align:right;
+    padding:0; outline:none; letter-spacing:-.03em;
+    -moz-appearance:textfield; appearance:textfield;
+  }
+  .numbox input::-webkit-outer-spin-button,
+  .numbox input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .numbox i{font-family:var(--mono); font-style:normal; font-size:9.5px; color:var(--ink-3)}
+  .numbox:focus-within{border-color:var(--accent); background:var(--card)}
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:24px;
+    background:transparent; margin:0; display:block; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:3px; border-radius:2px;
+    background:linear-gradient(90deg, var(--accent) var(--p,50%), var(--line) var(--p,50%));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:17px; height:17px; border-radius:50%;
+    background:var(--card); border:2px solid var(--accent); margin-top:-7px;
+    box-shadow:0 1px 4px rgba(0,0,0,.16);
+  }
+  input[type=range]::-moz-range-track{height:3px; border-radius:2px; background:var(--line)}
+  input[type=range]::-moz-range-progress{height:3px; border-radius:2px; background:var(--accent)}
+  input[type=range]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--card);
+    border:2px solid var(--accent);
+  }
+
+  .sect{margin-top:14px; padding-top:12px; border-top:1px solid var(--line-2)}
+  .sectlabel{font-size:11px; font-weight:600; color:var(--ink-2); margin-bottom:7px; display:flex; align-items:center; gap:5px}
+  .sectlabel b{font-family:var(--mono); font-size:10px; color:var(--accent); font-weight:600}
+  .chips{display:flex; gap:6px}
+  .chip{
+    flex:1; padding:7px 0; border-radius:9px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--ink-2);
+    font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:-.02em;
+  }
+  .chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .colors{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+  .cbtn{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:transparent; border:1px solid transparent; border-radius:10px;
+    padding:5px 2px 4px; cursor:pointer; color:var(--ink-3);
+    font-family:var(--sans); font-size:9.5px; letter-spacing:-.03em; line-height:1.2;
+  }
+  .cbtn .dot{
+    width:22px; height:22px; border-radius:50%;
+    border:1px solid rgba(0,0,0,.16); box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .cbtn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+
+  /* ---------- cut list ---------- */
+  .cutrow, .cuthead{
+    display:grid; grid-template-columns:31px 1fr auto auto; align-items:center;
+    gap:8px; padding:6px 0; border-bottom:1px dashed var(--line-2);
+  }
+  .cuthead{
+    font-size:10px; color:var(--ink-3); padding:0 0 5px; border-bottom:1px solid var(--line);
+    letter-spacing:-.01em;
+  }
+  .cuthead .ch-dim{text-align:right}
+  .cutrow:last-child{border-bottom:0}
+  .swatch{display:flex; align-items:center; justify-content:center; height:27px}
+  .swatch svg{display:block; overflow:visible}
+  .swatch rect, .swatch polygon{
+    fill:var(--accent-soft); stroke:var(--accent); stroke-width:1; stroke-opacity:.8; stroke-linejoin:round;
+  }
+  .cdnote{display:block; font-family:var(--mono); font-style:normal; font-size:9px; color:var(--mark); letter-spacing:0; margin-top:1px}
+  .cname{font-size:12px; color:var(--ink); letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cqty{font-family:var(--mono); font-size:10.5px; color:var(--ink-3)}
+  .cdim{font-size:12px; color:var(--ink-2); text-align:right; white-space:nowrap}
+  .totals{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px;
+    padding-top:11px; border-top:1px solid var(--line);
+  }
+  .tot{background:var(--paper-2); border-radius:11px; padding:8px 10px}
+  .tot span{display:block; font-size:10px; color:var(--ink-3); letter-spacing:-.01em}
+  .tot .v{display:flex; align-items:baseline; gap:3px; margin-top:1px}
+  .tot b{font-family:var(--mono); font-size:17px; font-weight:600; color:var(--ink); letter-spacing:-.04em}
+  .tot i{font-family:var(--mono); font-style:normal; font-size:10px; color:var(--ink-3)}
+  .foot{margin:9px 0 0; font-size:10px; color:var(--ink-3); line-height:1.5; letter-spacing:-.01em}
+
+  /* ---------- dock ---------- */
+  .dock{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:var(--dock-bg);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    padding:9px 13px calc(9px + env(safe-area-inset-bottom));
+  }
+  .dockinner{max-width:1120px; margin:0 auto}
+  .dockline{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:7px}
+  .dockline .ds{font-family:var(--mono); font-size:11.5px; color:var(--ink-2); letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dockline .dt{font-family:var(--mono); font-size:11px; color:var(--ink-3); white-space:nowrap; flex:0 0 auto}
+  .cta{
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    width:100%; padding:12px 14px; border-radius:12px;
+    background:var(--accent); color:#fff; text-decoration:none;
+    font-size:14px; font-weight:700; letter-spacing:-.02em;
+    box-shadow:0 6px 16px -10px var(--accent);
+  }
+  .cta svg{width:15px; height:15px; flex:0 0 auto}
+  .cta:active{filter:brightness(.94)}
+  @media (prefers-color-scheme: dark){ .cta{color:#04191D} }
+
+  /* ---------- wide ---------- */
+  @media (min-width: 900px){
+    .sheet{padding:0 20px}
+    body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    h1{font-size:27px}
+    .grid{display:grid; grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr); gap:14px; align-items:start}
+    .stage{position:sticky; top:16px; padding:13px 13px 0}
+    .canvaswrap{height:min(64vh, 560px)}
+    .card{padding:16px}
+    .forms{grid-template-columns:1fr 1fr}
+    .hint{font-size:10.5px}
+    .dock{border-radius:0; border-top:1px solid var(--line)}
+  }
+  @media (min-width: 900px) and (min-height: 760px){
+    .canvaswrap{height:min(68vh, 620px)}
+  }
+
+  /* ---------- client-only share mode ---------- */
+  .modebtn{
+    flex:0 0 auto; font-family:var(--sans); font-size:11px; font-weight:700;
+    color:var(--accent); background:var(--accent-soft);
+    border:1px solid var(--accent); border-radius:999px;
+    padding:4px 10px; cursor:pointer; letter-spacing:-.02em; white-space:nowrap;
+  }
+  .modebtn:active{filter:brightness(.94)}
+  body.client-mode{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  body.client-mode .eyebrow,
+  body.client-mode .top .sub,
+  body.client-mode .col,
+  body.client-mode .cutcard,
+  body.client-mode .dock{display:none !important}
+  body.client-mode .grid{display:block}
+  body.client-mode .stage{position:static; padding:12px 12px 0}
+  body.client-mode .canvaswrap{height:clamp(360px, 66vh, 640px)}
+  body.client-mode .modebtn{color:var(--ink-3); background:transparent; border-color:var(--line); font-weight:600}
+  .sharebtn{
+    display:none; flex:0 0 auto; font-family:var(--sans); font-size:11px; font-weight:700;
+    color:#fff; background:var(--accent); border:1px solid var(--accent); border-radius:999px;
+    padding:4px 10px; cursor:pointer; letter-spacing:-.02em; white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){ .sharebtn{color:#04191D} }
+  body.client-mode .sharebtn{display:inline-flex; align-items:center; gap:4px}
+  .sharebg{
+    position:fixed; inset:0; z-index:50; background:rgba(8,12,16,.52);
+    display:none; align-items:flex-end; justify-content:center; padding:12px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+  .sharebg.open{display:flex}
+  .sharebox{
+    width:100%; max-width:440px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:16px; box-shadow:0 18px 40px rgba(0,0,0,.24);
+  }
+  .sharebox h3{margin:0 0 6px; font-size:15px; font-weight:700; color:var(--ink)}
+  .sharestep{
+    margin:10px 0; padding:11px 12px; border-radius:11px;
+    background:var(--stage-bg); border:1px solid var(--line-2); font-size:12.5px; line-height:1.5; color:var(--ink-2);
+  }
+  .sharestep b{color:var(--ink)}
+  .shareactions{display:flex; gap:8px; margin-top:12px}
+  .shareactions a, .shareactions button{
+    flex:1; text-align:center; padding:10px 12px; border-radius:10px; font-family:var(--sans);
+    font-size:13px; font-weight:700; text-decoration:none; cursor:pointer;
+  }
+  .sharepng{background:var(--accent); color:#fff; border:none}
+  .sharehtml{background:var(--stage-bg); color:var(--ink); border:1px solid var(--line)}
+  @media (prefers-color-scheme: dark){ .sharepng{color:#04191D} }
+  .shareclose{background:transparent; color:var(--ink-2); border:1px solid var(--line)}
+</style>
+</head>
+<body class="client-mode">
+
+<div class="sheet">
+  <header class="top">
+    <div class="eyebrow"><span class="dot"></span>SEJONG ACRYLIC<span class="sep">/</span>WORKSHOP CAD</div>
+    <div class="titlerow">
+      <h1>아크릴 3D 미리보기</h1>
+      <div class="spec" id="specTop"></div>
+      
+      <button type="button" class="modebtn" id="clientToggle" aria-pressed="false">제품만 보기</button>
+    </div>
+    <p class="sub">치수만 넣으면 모양·재단 치수·무게가 바로 나옵니다.</p>
+  </header>
+
+  <main class="grid">
+    <section class="card stage">
+      <div class="stagehead">
+        <div class="stagetag" id="stageTag">오픈형 진열대 · 윗면 오픈 5면</div>
+        <div class="views" role="group" aria-label="보는 방향">
+          <button type="button" data-view="iso" class="on">등각</button>
+          <button type="button" data-view="front">정면</button>
+          <button type="button" data-view="side">측면</button>
+          <button type="button" data-view="top">윗면</button>
+          <button type="button" data-view="bottom">아랫면</button>
+        </div>
+      </div>
+      <div class="canvaswrap">
+        <canvas id="view"></canvas>
+        <span class="cm tl"></span><span class="cm tr"></span><span class="cm bl"></span><span class="cm br"></span>
+        <div class="zoombox">
+          <button type="button" id="zoomIn" aria-label="확대">+</button>
+          <button type="button" id="zoomOut" aria-label="축소">−</button>
+        </div>
+        <div class="hint">드래그로 회전 · 두 손가락으로 확대</div>
+      </div>
+      <div style="height:11px"></div>
+    </section>
+
+    <div class="col">
+      <section class="card">
+        <h2>제품 형태</h2>
+        <div class="forms" id="forms"></div>
+
+        <div class="sect">
+          <div class="sectlabel">치수 <b>W · D · H</b></div>
+          <div class="dims">
+            <div class="dim">
+              <div class="dh"><span class="dl">가로 <b>W</b></span>
+                <label class="numbox"><input type="number" id="wNum" inputmode="numeric" min="50" max="1000" step="1" aria-label="가로 mm"><i>mm</i></label>
+              </div>
+              <input type="range" id="wRange" min="50" max="1000" step="10" aria-label="가로 슬라이더">
+            </div>
+            <div class="dim">
+              <div class="dh"><span class="dl">세로 <b>D</b></span>
+                <label class="numbox"><input type="number" id="dNum" inputmode="numeric" min="50" max="800" step="1" aria-label="세로 mm"><i>mm</i></label>
+              </div>
+              <input type="range" id="dRange" min="50" max="800" step="10" aria-label="세로 슬라이더">
+            </div>
+            <div class="dim">
+              <div class="dh"><span class="dl">높이 <b>H</b></span>
+                <label class="numbox"><input type="number" id="hNum" inputmode="numeric" min="50" max="800" step="1" aria-label="높이 mm"><i>mm</i></label>
+              </div>
+              <input type="range" id="hRange" min="50" max="800" step="10" aria-label="높이 슬라이더">
+            </div>
+          </div>
+        </div>
+
+        <div class="sect">
+          <div class="sectlabel">판재 두께 <b>T</b></div>
+          <div class="chips" id="thicks"></div>
+        </div>
+
+        <div class="sect" id="holeSect">
+          <div class="sectlabel">상부 원형 홀 <b>Φ</b><span style="margin-left:auto;font-weight:400;color:var(--ink-3);font-size:10px">계단 단판 타공</span></div>
+          <div class="chips" id="holeCounts"></div>
+          <div class="dim" id="holeDiaRow" style="margin-top:10px">
+            <div class="dh"><span class="dl">홀 지름 <b>Φ</b></span>
+              <label class="numbox"><input type="number" id="holeNum" inputmode="numeric" min="20" max="150" step="1" aria-label="홀 지름 mm"><i>mm</i></label>
+            </div>
+            <input type="range" id="holeRange" min="20" max="150" step="1" aria-label="홀 지름 슬라이더">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">
+              <div class="dim" style="gap:4px">
+                <span class="dl" style="font-size:10.5px">홈 사이</span>
+                <label class="numbox" style="width:100%"><input type="number" id="holeGapNum" inputmode="decimal" min="2" max="900" step="0.5" aria-label="홈 사이 간격 mm" style="width:100%"><i>mm</i></label>
+              </div>
+              <div class="dim" style="gap:4px">
+                <span class="dl" style="font-size:10.5px">좌·우</span>
+                <label class="numbox" style="width:100%"><input type="number" id="holeSideNum" inputmode="decimal" min="2" max="900" step="0.5" aria-label="좌우 간격 mm" style="width:100%"><i>mm</i></label>
+              </div>
+              <div class="dim" style="gap:4px">
+                <span class="dl" style="font-size:10.5px">앞·뒤(앞)</span>
+                <label class="numbox" style="width:100%"><input type="number" id="holeFBNum" inputmode="decimal" min="2" max="500" step="0.5" aria-label="앞뒤 간격 mm" style="width:100%"><i>mm</i></label>
+              </div>
+            </div>
+            <div id="holeSpacingInfo" style="margin-top:6px;font-size:10.5px;color:var(--ink-3);font-family:var(--mono);line-height:1.4"></div>
+          </div>
+          <div class="sectlabel" style="margin-top:12px">상부 오목 단차 <b>포켓</b><span style="margin-left:auto;font-weight:400;color:var(--ink-3);font-size:10px">단판 파내기 가공</span></div>
+          <div class="chips" id="pocketDepths"></div>
+        </div>
+
+        <div class="sect">
+          <div class="sectlabel">재질 / 색상</div>
+          <div class="colors" id="colors"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>자동 재단 치수표 <span class="h2note" id="partCount"></span></h2>
+        <div class="cuthead"><span></span><span>부품</span><span>수량</span><span class="ch-dim">재단 (mm)</span></div>
+        <div id="cutlist"></div>
+        <div class="totals">
+          <div class="tot"><span>총 소요 면적</span><div class="v"><b id="areaOut">0</b><i>㎡</i></div></div>
+          <div class="tot"><span>예상 무게</span><div class="v"><b id="weightOut">0</b><i>kg</i></div></div>
+        </div>
+        <p class="foot" id="footNote">아크릴 비중 1.19 기준 · 재단 치수는 톱날 여유(kerf) 미포함</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="dock">
+  <div class="dockinner">
+    <div class="dockline">
+      <span class="ds" id="dockSpec"></span>
+      <span class="dt" id="dockTotals"></span>
+    </div>
+    
+  </div>
+  
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================== data ============================== */
+  var MATS = {
+    clear:  {label:'투명 아크릴', short:'투명', face:[178,222,236], fa:0.20, edge:[124,226,248], ea:0.92,
+             sw:'linear-gradient(150deg, rgba(206,236,245,.55) 0%, rgba(146,214,236,.75) 46%, rgba(92,196,222,.95) 100%)'},
+    milky:  {label:'반투명 유백', short:'유백', face:[237,243,241], fa:0.58, edge:[210,231,228], ea:0.95,
+             sw:'linear-gradient(150deg, #FBFDFC, #DFE8E5)'},
+    white:  {label:'백색',       short:'백색', face:[249,249,246], fa:0.97, edge:[223,225,220], ea:1,
+             sw:'linear-gradient(150deg, #FFFFFF, #E7EAE4)'},
+    black:  {label:'흑색',       short:'흑색', face:[38,42,48],   fa:0.96, edge:[44,49,56], ea:1,
+             sw:'linear-gradient(150deg, #3D434B, #14181C)'},
+    bronze: {label:'브론즈',     short:'브론즈', face:[152,101,64], fa:0.74, edge:[216,166,106], ea:0.98,
+             sw:'linear-gradient(150deg, #C99C6C, #6F4526)'}
+  };
+
+  var ICON = {
+    open:  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 13h22v14H5z"/><path d="M5 13l5-4.5h17V13" stroke-dasharray="2.4 2.2"/></svg>',
+    box:   '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 13h22v14H5z"/><path d="M3.5 10.5h25V13h-25z"/></svg>',
+    step:  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 27V19h8v-5h8v-5h8v18z"/></svg>',
+    cover: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 8v19h22V8"/><path d="M5 13h22" stroke-dasharray="2.4 2.2"/></svg>'
+  };
+
+  var FORMS = {
+    open:  {name:'오픈형 진열대', sub:'윗면 오픈 · 5면', tag:'오픈형 진열대 · 윗면 오픈 5면', icon:ICON.open},
+    box:   {name:'수납통',        sub:'뚜껑 포함 · 6면', tag:'수납통 · 뚜껑 포함 6면', icon:ICON.box},
+    step:  {name:'계단식 진열대', sub:'3단 · 계단 측판', tag:'계단식 진열대 · 3단 · 앞뒤 막힘', icon:ICON.step},
+    cover: {name:'ㄷ자 보호커버', sub:'앞뒤 오픈 · 3면', tag:'ㄷ자 보호커버 · 앞뒤 오픈', icon:ICON.cover}
+  };
+
+  var LIMITS = {w:[50,1000], d:[50,800], h:[50,800]};
+  var THICKS = [3,5,8,10];
+  var HOLE_COUNTS = [0,1,2,3,4,5];
+  var POCKET_DEPTHS = [0,1,2,3,4,5];
+  var HOLE_SEG = 24;                       /* 홀 원 둘레 분할 수 */
+  var KEY = {form:'sejong3d.form', w:'sejong3d.w', d:'sejong3d.d', h:'sejong3d.h', t:'sejong3d.t', color:'sejong3d.color',
+             hole:'sejong3d.holeCount', holeDia:'sejong3d.holeDia', pocket:'sejong3d.pocketDepth',
+             holeGap:'sejong3d.holeGap', holeSide:'sejong3d.holeSide', holeFB:'sejong3d.holeFB'};
+  var KEY_CLIENT = 'sejong3d.clientView';
+  var S = {form:'open', w:300, d:200, h:250, t:5, color:'clear', hole:0, holeDia:50, pocket:0};
+  var HS = {gap:null, side:null, fb:null}; /* null이면 균등 자동 배치 */
+  var clientView = true;
+
+  /* ============================== helpers ============================== */
+  function $(id){ return document.getElementById(id); }
+  function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+  function fmt(n){
+    var r = Math.round(n);
+    return Math.abs(n - r) < 0.05 ? String(r) : (Math.round(n*10)/10).toFixed(1);
+  }
+  function niceStep(v){
+    if (!(v > 0)) return 50;
+    var p = Math.pow(10, Math.floor(Math.log(v)/Math.LN10));
+    var n = v/p;
+    var m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+    return m*p;
+  }
+  function hexRGBA(hex, a){
+    hex = (hex || '').trim();
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+    if (!m) return 'rgba(0,0,0,' + a + ')';
+    var h = m[1];
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  function palette(){
+    var cs = getComputedStyle(document.documentElement);
+    function g(n){ return (cs.getPropertyValue(n) || '').trim(); }
+    return {
+      mark: g('--mark') || '#A2701F',
+      accent: g('--accent') || '#0A7C8C',
+      ink3: g('--ink-3') || '#8593A0',
+      card: g('--card') || '#FFFFFF',
+      stage: g('--stage-bg') || '#F7FAFA',
+      line: g('--line') || '#D9E0E4'
+    };
+  }
+
+  /* ============================== saved values ============================== */
+  (function restore(){
+    if (typeof window !== 'undefined' && window.location && window.location.search){
+      try {
+        var qs = new URLSearchParams(window.location.search);
+        if (qs.has('w') || qs.has('f')){
+          var qf = qs.get('f'); if (FORMS[qf]) S.form = qf;
+          var qc = qs.get('c'); if (MATS[qc]) S.color = qc;
+          var qt = parseInt(qs.get('t'), 10); if (THICKS.indexOf(qt) >= 0) S.t = qt;
+          var qw = parseInt(qs.get('w'), 10); if (!isNaN(qw)) S.w = clamp(qw, LIMITS.w[0], LIMITS.w[1]);
+          var qd = parseInt(qs.get('d'), 10); if (!isNaN(qd)) S.d = clamp(qd, LIMITS.d[0], LIMITS.d[1]);
+          var qh = parseInt(qs.get('h'), 10); if (!isNaN(qh)) S.h = clamp(qh, LIMITS.h[0], LIMITS.h[1]);
+          var qhc = parseInt(qs.get('hc'), 10); if (!isNaN(qhc)) S.hole = clamp(qhc, 0, 5);
+          var qhd = parseInt(qs.get('hd'), 10); if (!isNaN(qhd)) S.holeDia = clamp(qhd, 20, 150);
+          var qpd = parseInt(qs.get('pd'), 10); if (!isNaN(qpd)) S.pocket = clamp(qpd, 0, Math.min(5, Math.max(S.t - 1, 0)));
+          if (qs.has('hg') && qs.get('hg') !== ''){ var qhg = parseFloat(qs.get('hg')); if (!isNaN(qhg)) HS.gap = qhg; }
+          if (qs.has('hs') && qs.get('hs') !== ''){ var qhs = parseFloat(qs.get('hs')); if (!isNaN(qhs)) HS.side = qhs; }
+          if (qs.has('hf') && qs.get('hf') !== ''){ var qhf = parseFloat(qs.get('hf')); if (!isNaN(qhf)) HS.fb = qhf; }
+          clientView = true;
+          return;
+        }
+      } catch(e){}
+    }
+    if (typeof window !== 'undefined' && window.__CLIENT_PRESET__){
+      var P0 = window.__CLIENT_PRESET__;
+      if (FORMS[P0.form]) S.form = P0.form;
+      if (MATS[P0.color]) S.color = P0.color;
+      if (THICKS.indexOf(P0.t) >= 0) S.t = P0.t;
+      S.w = clamp(Math.round(P0.w || S.w), LIMITS.w[0], LIMITS.w[1]);
+      S.d = clamp(Math.round(P0.d || S.d), LIMITS.d[0], LIMITS.d[1]);
+      S.h = clamp(Math.round(P0.h || S.h), LIMITS.h[0], LIMITS.h[1]);
+      S.hole = clamp(Math.round(P0.hole || 0), 0, 5);
+      S.holeDia = clamp(Math.round(P0.holeDia || 50), 20, 150);
+      S.pocket = clamp(Math.round(P0.pocket || 0), 0, Math.min(5, Math.max(S.t - 1, 0)));
+      if (typeof P0.holeGap === 'number') HS.gap = P0.holeGap;
+      if (typeof P0.holeSide === 'number') HS.side = P0.holeSide;
+      if (typeof P0.holeFB === 'number') HS.fb = P0.holeFB;
+      clientView = true;
+      return;
+    }
+    function get(k){
+      try { return localStorage.getItem(KEY[k]); } catch(e){ return null; }
+    }
+    Object.keys(KEY).forEach(function(k){
+      var raw = get(k);
+      if (raw === null || raw === undefined || raw === '') return;
+      if (k === 'form'){ if (FORMS[raw]) S.form = raw; return; }
+      if (k === 'color'){ if (MATS[raw]) S.color = raw; return; }
+      var n = parseInt(raw, 10);
+      if (isNaN(n)) return;
+      if (k === 't'){ if (THICKS.indexOf(n) >= 0) S.t = n; return; }
+      if (k === 'hole'){ S.hole = clamp(n, 0, 5); return; }
+      if (k === 'holeDia'){ S.holeDia = clamp(n, 20, 150); return; }
+      if (k === 'pocket'){ S.pocket = clamp(n, 0, 5); return; }
+      if (k === 'holeGap' || k === 'holeSide' || k === 'holeFB' || !LIMITS[k]) return;
+      S[k] = clamp(Math.round(n), LIMITS[k][0], LIMITS[k][1]);
+    });
+    try {
+      var hg = localStorage.getItem(KEY.holeGap); if (hg !== null && hg !== '') HS.gap = parseFloat(hg);
+      var hsd = localStorage.getItem(KEY.holeSide); if (hsd !== null && hsd !== '') HS.side = parseFloat(hsd);
+      var hfb = localStorage.getItem(KEY.holeFB); if (hfb !== null && hfb !== '') HS.fb = parseFloat(hfb);
+    } catch(e){}
+    try { var cvRaw = localStorage.getItem(KEY_CLIENT); if (cvRaw === '1' || cvRaw === 'true') clientView = true; } catch(e){}
+  })();
+
+  /* ============================== geometry ============================== */
+  /* 좌표: x = 폭(좌우), y = 높이(0 = 바닥), z = 깊이(+ 가 앞) */
+  function bx(cx, cy, cz, sx, sy, sz){ return {t:'box', c:[cx, cy, cz], s:[sx, sy, sz]}; }
+  function bz(cx, cy, z0, z1, sx, sy){
+    var a = Math.min(z0, z1), b = Math.max(z0, z1);
+    return bx(cx, cy, (a + b)/2, sx, sy, Math.max(b - a, 0.6));
+  }
+
+  /* 상부 원형 홀: 단판 두께 T를 관통하는 원을 윗면·아랫면에 뚫는다 */
+  function holePolys(holes, y){
+    var out = [];
+    if (!holes) return out;
+    for (var i = 0; i < holes.length; i++){
+      var h = holes[i], pts = [];
+      for (var s = 0; s < HOLE_SEG; s++){
+        var a = -s/HOLE_SEG*Math.PI*2;            /* 바깥 사각형과 반대 감김 → 구멍으로 뚫림 */
+        pts.push([h.x + h.r*Math.cos(a), y, h.z + h.r*Math.sin(a)]);
+      }
+      out.push(pts);
+    }
+    return out;
+  }
+
+  /* 홀 지를 수 있는 최대 지름 (가로 간격·단 깊이에 맞춰) */
+  function holeLimit(W, D, H, T, n){
+    if (!n) return 150;
+    var margin = Math.max(T, 4);
+    var slot = Math.max(W - 2*T, 10) / (n + 1);
+    var tread = Math.max(D/3 - T, 10);
+    var m = Math.min(slot - 2*margin, tread - 2*margin);
+    return clamp(Math.floor(m), 20, 150);
+  }
+
+  function holeLayout(W, D, T, hc, rEff, hsObj){
+    var innerW = Math.max(W - 2*T, 1);
+    var tread1 = Math.max(D/3 - T, 1);
+    var diaEff = rEff * 2;
+    var slot = innerW / (hc + 1);
+    var gapEff = (hc > 1) ? Math.max(slot - diaEff, 0) : 0;
+    var sideEff = Math.max(slot - rEff, 0);
+    var fbFront = Math.max((tread1 - diaEff)/2, 0);
+    var fbBack = fbFront;
+    hsObj = hsObj || HS;
+    if (hc > 1 && typeof hsObj.gap === 'number' && !isNaN(hsObj.gap)){
+      var maxGap = Math.max((innerW - hc*diaEff - 4) / (hc - 1), 2);
+      gapEff = clamp(hsObj.gap, 2, maxGap);
+      sideEff = Math.max((innerW - hc*diaEff - (hc - 1)*gapEff) / 2, 2);
+    } else if (hc > 1 && typeof hsObj.side === 'number' && !isNaN(hsObj.side)){
+      var maxSide = Math.max((innerW - hc*diaEff - (hc - 1)*2) / 2, 2);
+      sideEff = clamp(hsObj.side, 2, maxSide);
+      gapEff = Math.max((innerW - 2*sideEff - hc*diaEff) / (hc - 1), 2);
+    }
+    if (typeof hsObj.fb === 'number' && !isNaN(hsObj.fb)){
+      var maxFB = Math.max(tread1 - diaEff - 2, 2);
+      fbFront = clamp(hsObj.fb, 2, maxFB);
+      fbBack = Math.max(tread1 - diaEff - fbFront, 0);
+    }
+    return {gap:gapEff, side:sideEff, fbFront:fbFront, fbBack:fbBack, innerW:innerW, tread1:tread1};
+  }
+
+  function buildParts(form, W, D, H, T, hcIn, hdIn, pkIn, hsIn){
+    var parts = [];
+    var innerW = Math.max(W - 2*T, 1);
+    var wallH = (form === 'box') ? Math.max(H - 2*T, T) : Math.max(H - T, T);
+    function add(name, qty, w, h, prims, opt){
+      opt = opt || {};
+      parts.push({name:name, qty:qty, w:w, h:h, prims:prims,
+                  sil:opt.sil || null, areaFactor:(opt.areaFactor || 1), note:opt.note || ''});
+    }
+
+    if (form === 'open' || form === 'box'){
+      add('바닥판', 1, W, D, [bx(0, T/2, 0, W, T, D)]);
+      add('앞판', 1, innerW, wallH, [bx(0, T + wallH/2, (D - T)/2, innerW, wallH, T)]);
+      add('뒤판', 1, innerW, wallH, [bx(0, T + wallH/2, -(D - T)/2, innerW, wallH, T)]);
+      add('좌판', 1, D, wallH, [bx(-(W - T)/2, T + wallH/2, 0, T, wallH, D)]);
+      add('우판', 1, D, wallH, [bx((W - T)/2, T + wallH/2, 0, T, wallH, D)]);
+      if (form === 'box') add('뚜껑', 1, W, D, [bx(0, H - T/2, 0, W, T, D)]);
+    } else if (form === 'step'){
+      /* 계단식 3단 — 바닥 오픈 / 1단 앞면 막힘 / 뒷면은 전높이 막힘 / 좌우는 계단형 측판 */
+      var sd = D/3, sh = H/3;                    /* 단 깊이 · 단 높이 */
+      var zF = D/2, zB = -D/2;                   /* 앞(+z) · 뒤(-z) */
+      var xL = -(W - T)/2, xR = (W - T)/2;
+      var hc = clamp(Math.round(hcIn || 0), 0, 5);
+      var tread1 = Math.max(sd - T, 1);          /* 앞·뒤 판과 마주보는 단판 깊이 */
+
+      /* 계단 측판 외곽 프로파일 (z, y): 앞 1단 H/3, 뒤는 전높이 H */
+      var prof = [
+        [zF, 0], [zB, 0], [zB, H],
+        [zB + sd, H], [zB + sd, H - sh],
+        [zB + 2*sd, H - sh], [zB + 2*sd, H - 2*sh],
+        [zF, H - 2*sh]
+      ];
+      var sil = [];
+      for (var pi = 0; pi < prof.length; pi++) sil.push([(zF - prof[pi][0])/D, 1 - prof[pi][1]/H]);
+
+      /* 1단 앞면 (높이 H/3) */
+      add('앞판 (1단)', 1, innerW, sh, [bz(0, sh/2, zF - T, zF, innerW, sh)]);
+
+      /* 뒷면 — 전체 높이 H를 빈틈없이 막는 뒷판 */
+      add('뒷판', 1, innerW, H, [bz(0, H/2, zB, zB + T, innerW, H)]);
+
+      /* 1·2·3단 윗판 (발판) — 같은 치수 3장 */
+      var treads = [
+        {y:sh,    z0:zB + 2*sd, z1:zF - T},
+        {y:2*sh,  z0:zB + sd,   z1:zB + 2*sd},
+        {y:H,     z0:zB + T,    z1:zB + sd}
+      ];
+      var slot = innerW / (hc + 1);
+      var rEff = hc ? Math.min((hdIn || 50)/2, slot/2 - Math.max(T, 4), tread1/2 - Math.max(T, 4)) : 0;
+      var hl = (rEff >= 3) ? holeLayout(W, D, T, hc, rEff, hsIn) : null;
+      var pkEff = clamp(Math.round(pkIn || 0), 0, Math.max(T - 1, 0));
+      var rimM = pkEff ? Math.min(10, Math.max(4, Math.min(innerW, tread1) * 0.14)) : 0;
+      var tprim = [];
+      for (var tk = 0; tk < 3; tk++){
+        var tr = treads[tk];
+        var holesArr = null;
+        if (rEff >= 3 && hl){
+          holesArr = [];
+          var zHole = tr.z1 - hl.fbFront - rEff;
+          if (tk === 0 && tr.z1 === zF - T) zHole = tr.z1 - hl.fbFront - rEff;
+          var xStart = -innerW/2 + hl.side + rEff;
+          for (var hk = 0; hk < hc; hk++){
+            holesArr.push({x:xStart + hk*(rEff*2 + hl.gap), z:zHole, r:rEff});
+          }
+        }
+        var p0 = bz(0, tr.y - T/2, tr.z0, tr.z1, innerW, T);
+        if (holesArr){
+          p0.holes = holesArr;
+          if (pkEff > 0) p0.stepDepth = pkEff;
+        }
+        tprim.push(p0);
+      }
+      var treadNotes = [];
+      if (rEff >= 3 && hl){
+        var diaEff = rEff * 2;
+        var gapBetween = (hc > 1) ? fmt(hl.gap) : '-';
+        var gapSide = fmt(hl.side);
+        var gapFBStr = (Math.abs(hl.fbFront - hl.fbBack) < 0.15)
+          ? ('앞뒤 ' + fmt(hl.fbFront))
+          : ('앞 ' + fmt(hl.fbFront) + '/뒤 ' + fmt(hl.fbBack));
+        var hNote = 'Φ' + Math.round(diaEff) + '홀 ×' + hc + ' (';
+        if (hc > 1) hNote += '사이 ' + gapBetween + ' · ';
+        hNote += '좌우 ' + gapSide + ' · ' + gapFBStr + ')';
+        treadNotes.push(hNote);
+      }
+      if (pkEff > 0) treadNotes.push('오목단차 -' + pkEff + 'mm');
+      add('단판', 3, innerW, sd, tprim,
+          {note:treadNotes.join(' · ')});
+
+      /* 1→2단, 2→3단 세로 연결판 */
+      add('세로 연결판', 2, innerW, sh, [
+        bz(0, sh + sh/2, zB + 2*sd, zB + 2*sd + T, innerW, sh),
+        bz(0, 2*sh + sh/2, zB + sd, zB + sd + T, innerW, sh)
+      ]);
+
+      /* 양 옆 계단형 측판 (외곽 D × H, 실면적은 계단 면적 2/3) */
+      add('계단 측판', 2, D, H, [
+        {t:'prism', x0:xL - T/2, x1:xL + T/2, poly:prof},
+        {t:'prism', x0:xR - T/2, x1:xR + T/2, poly:prof}
+      ], {areaFactor:2/3, sil:sil});
+    } else {
+      add('바닥판', 1, W, D, [bx(0, T/2, 0, W, T, D)]);
+      add('좌판', 1, D, wallH, [bx(-(W - T)/2, T + wallH/2, 0, T, wallH, D)]);
+      add('우판', 1, D, wallH, [bx((W - T)/2, T + wallH/2, 0, T, wallH, D)]);
+    }
+
+    var area = 0, pieces = 0;
+    for (var i = 0; i < parts.length; i++){
+      parts[i].area = parts[i].w * parts[i].h * parts[i].qty * parts[i].areaFactor / 1e6;
+      area += parts[i].area;
+      pieces += parts[i].qty;
+    }
+    var weight = area * (T/1000) * 1190;   /* 1.19 g/cm3 */
+    return {parts: parts, pieces: pieces, area: area, weight: weight, wallH: wallH, innerW: innerW};
+  }
+
+  /* ============================== camera ============================== */
+  var cv = $('view');
+  var ctx = cv ? cv.getContext('2d') : null;
+  var VW = 320, VH = 300, DPR = 1;
+  var view = {yaw:0.72, elev:0.44, zoom:1};
+  var rafId = 0, tween = null;
+
+  function requestRender(){
+    if (rafId) return;
+    if (typeof requestAnimationFrame !== 'function'){ render(); return; }
+    rafId = requestAnimationFrame(function(){ rafId = 0; render(); });
+  }
+
+  /* 카메라 쪽 단위벡터 (render에서 계산해 둔다) */
+  var CAMDIR = {x:0, y:1, z:0};
+
+  function pushBox(out, box){
+    var cx = box.c[0], cy = box.c[1], cz = box.c[2];
+    var sx = box.s[0], sy = box.s[1], sz = box.s[2];
+    var x0 = cx - sx/2, x1 = cx + sx/2;
+    var y0 = cy - sy/2, y1 = cy + sy/2;
+    var z0 = cz - sz/2, z1 = cz + sz/2;
+    var minAxis = (sx <= sy && sx <= sz) ? 0 : (sy <= sz ? 1 : 2);
+    var quads = [
+      {n:[0,0,-1], ax:2, v:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]]},
+      {n:[0,0,1],  ax:2, v:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]},
+      {n:[-1,0,0], ax:0, v:[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]},
+      {n:[1,0,0],  ax:0, v:[[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]]},
+      {n:[0,-1,0], ax:1, v:[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]},
+      {n:[0,1,0],  ax:1, v:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]}
+    ];
+    for (var i = 0; i < quads.length; i++){
+      quads[i].large = (quads[i].ax === minAxis);
+      if (box.pocketInner && quads[i].n[1] === 1) quads[i].gray = true;
+      if (box.grayQuadIdx === i) quads[i].gray = true;
+      if (box.holes && quads[i].ax === 1){
+        if (!(box.stepDepth > 0 && quads[i].n[1] < 0)){
+          quads[i].holes = holePolys(box.holes, quads[i].n[1] > 0 ? y1 : y0);
+        }
+      }
+      out.push(quads[i]);
+    }
+  }
+
+  /* 임의의 다각형 프리즘: (z, y) 평면 프로파일을 두께 T만큼 x 방향으로 밀어낸 판재 */
+  function pushPrism(out, p){
+    var poly = p.poly, n = poly.length, i, a, b;
+    var ar = 0;
+    for (i = 0; i < n; i++){
+      a = poly[i]; b = poly[(i + 1) % n];
+      ar += a[0]*b[1] - b[0]*a[1];
+    }
+    var ccw = ar > 0;
+    var caps = [p.x0, p.x1];
+    for (i = 0; i < 2; i++){
+      var v = [];
+      for (var k = 0; k < n; k++) v.push([caps[i], poly[k][1], poly[k][0]]);
+      out.push({n:[i === 0 ? -1 : 1, 0, 0], v:v, large:true});
+    }
+    for (i = 0; i < n; i++){
+      a = poly[i]; b = poly[(i + 1) % n];
+      var du = b[0] - a[0], dv = b[1] - a[1];        /* du: z, dv: y */
+      out.push({
+        n:[0, ccw ? -du : du, ccw ? dv : -dv],
+        large:false,
+        v:[[p.x0, a[1], a[0]], [p.x0, b[1], b[0]], [p.x1, b[1], b[0]], [p.x1, a[1], a[0]]]
+      });
+    }
+  }
+
+  /* 홀 안쪽 벽 — 두께 T 또는 단차 깊이만큼 내려간 안쪽 테두리 중 카메라를 보는 쪽만 */
+  function pushHoleWall(out, hx, hz, y0, y1, r, nseg, wallGray){
+    for (var i = 0; i < nseg; i++){
+      var t0 = i/nseg*Math.PI*2, t1 = (i + 1)/nseg*Math.PI*2;
+      var c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+      var nx = -(c0 + c1)/2, nz = -(s0 + s1)/2;      /* 안쪽 벽 법선은 축 방향 */
+      var nl = Math.sqrt(nx*nx + nz*nz) || 1;
+      nx /= nl; nz /= nl;
+      if (nx*CAMDIR.x + nz*CAMDIR.z <= 0.0015) continue;
+      out.push({n:[nx, 0, nz], large:false, noline:true, wallGray:!!wallGray, v:[
+        [hx + r*c0, y1, hz + r*s0],
+        [hx + r*c1, y1, hz + r*s1],
+        [hx + r*c1, y0, hz + r*s1],
+        [hx + r*c0, y0, hz + r*s0]
+      ]});
+    }
+  }
+
+  /* 원형 오목 홈 바닥 원판 + 안쪽 벽면 하단 그림자 띠 — 깊이감을 살리는 회색 가공면 */
+  function pushStepLedge(out, hx, hz, yStep, rOuter, nseg, depthOverride, sd2){
+    var disk = [];
+    for (var i = 0; i < nseg; i++){
+      var t = i/nseg*Math.PI*2;
+      disk.push([hx + rOuter*Math.cos(t), yStep, hz + rOuter*Math.sin(t)]);
+    }
+    var face = {n:[0, 1, 0], large:true, gray:true, pocketRim:true, v:disk};
+    if (typeof depthOverride === 'number') face.depthOverride = depthOverride;
+    out.push(face);
+
+    /* 안쪽 벽 아래 바닥에 떨어지는 그림자 띠 (카메라를 보는 안쪽 벽면 기준) */
+    var shW = Math.min(rOuter * 0.36, Math.max((sd2 || 2) * 3.5, 8));
+    var rSh = Math.max(rOuter - shW, 2);
+    for (var j = 0; j < nseg; j++){
+      var t0 = j/nseg*Math.PI*2, t1 = (j + 1)/nseg*Math.PI*2;
+      var c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+      var nx = -(c0 + c1)/2, nz = -(s0 + s1)/2;
+      if (nx*CAMDIR.x + nz*CAMDIR.z <= -0.15) continue;
+      var shFace = {
+        n:[0, 1, 0], large:true, pocketShadow:true, noline:true,
+        v:[
+          [hx + rOuter*c0, yStep, hz + rOuter*s0],
+          [hx + rOuter*c1, yStep, hz + rOuter*s1],
+          [hx + rSh*c1,    yStep, hz + rSh*s1],
+          [hx + rSh*c0,    yStep, hz + rSh*s0]
+        ]
+      };
+      if (typeof depthOverride === 'number') shFace.depthOverride = depthOverride - 0.05;
+      out.push(shFace);
+    }
+  }
+
+  function render(){
+    if (!ctx) return;
+    var W = S.w, D = S.d, H = S.h, T = S.t;
+    var pal = palette();
+    var model = buildParts(S.form, W, D, H, T, S.hole, S.holeDia, S.pocket, HS);
+    var i, j, f, q;
+
+    ctx.clearRect(0, 0, VW, VH);
+
+    /* --- projection (orthographic CAD orbit, no perspective distortion) --- */
+    var cyaw = Math.cos(view.yaw), syaw = Math.sin(view.yaw);
+    var ce = Math.cos(view.elev), se = Math.sin(view.elev);
+    CAMDIR = {x:syaw*ce, y:se, z:cyaw*ce};
+    var hy = H/2;
+    function raw(x, y, z){
+      var py = y - hy;
+      var xs = x*cyaw - z*syaw;                                /* dot(p, right)   */
+      var ys = py*ce - (x*syaw + z*cyaw)*se;                   /* dot(p, up)      */
+      var dpt = -(x*syaw*ce + py*se + z*cyaw*ce);              /* depth from cam  */
+      return {x: xs, y: ys, d: dpt};
+    }
+
+    var faces = [];
+    for (i = 0; i < model.parts.length; i++){
+      var prims = model.parts[i].prims;
+      for (j = 0; j < prims.length; j++){
+        var pm = prims[j];
+        if (pm.t === 'prism'){ pushPrism(faces, pm); continue; }
+        pushBox(faces, pm);
+        if (pm.holes){
+          var hy1 = pm.c[1] + pm.s[1]/2, hy0 = hy1 - pm.s[1];
+          var sd2 = pm.stepDepth || 0;
+          for (var hk = 0; hk < pm.holes.length; hk++){
+            var hObj = pm.holes[hk];
+            if (sd2 > 0 && sd2 < pm.s[1]){
+              var visDrop = Math.min(pm.s[1] * 0.92, Math.max(sd2 * 1.8, sd2 + 2.5));
+              var yStep = hy1 - visDrop;
+              if (CAMDIR.y > 0){
+                var ledgeDepth = raw(pm.c[0], hy0, pm.c[2]).d - 0.5;
+                pushStepLedge(faces, hObj.x, hObj.z, yStep, hObj.r, HOLE_SEG, ledgeDepth, sd2);
+                var wallDepth = ledgeDepth - 0.1;
+                var wStart = faces.length;
+                pushHoleWall(faces, hObj.x, hObj.z, yStep, hy1, hObj.r, HOLE_SEG, true);
+                for (var wi = wStart; wi < faces.length; wi++) faces[wi].depthOverride = wallDepth;
+              } else {
+                pushHoleWall(faces, hObj.x, hObj.z, yStep, hy1, hObj.r, HOLE_SEG, true);
+              }
+            } else {
+              pushHoleWall(faces, hObj.x, hObj.z, hy0, hy1, hObj.r, HOLE_SEG);
+            }
+          }
+        }
+      }
+    }
+
+    var bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+    for (i = 0; i < faces.length; i++){
+      f = faces[i];
+      f.p = [];
+      var dsum = 0, nv = f.v.length;
+      for (j = 0; j < nv; j++){
+        q = raw(f.v[j][0], f.v[j][1], f.v[j][2]);
+        f.p.push(q);
+        dsum += q.d;
+        if (q.x < bx0) bx0 = q.x;
+        if (q.x > bx1) bx1 = q.x;
+        if (q.y < by0) by0 = q.y;
+        if (q.y > by1) by1 = q.y;
+      }
+      f.depth = (typeof f.depthOverride === 'number') ? f.depthOverride : (dsum/nv);
+      if (f.holes){
+        f.hp = [];
+        for (var hi = 0; hi < f.holes.length; hi++){
+          var ring = f.holes[hi], rp = [];
+          for (j = 0; j < ring.length; j++) rp.push(raw(ring[j][0], ring[j][1], ring[j][2]));
+          f.hp.push(rp);
+        }
+      }
+    }
+    var bw = Math.max(bx1 - bx0, 1e-6), bh = Math.max(by1 - by0, 1e-6);
+    var k = Math.min(VW*0.60/bw, VH*0.60/bh) * view.zoom;
+    var ox = VW/2 - (bx0 + bx1)/2*k;
+    var oy = VH/2 + (by0 + by1)/2*k;
+    function P(x, y, z){
+      var r = raw(x, y, z);
+      return {x: ox + r.x*k, y: oy - r.y*k, d: r.d};
+    }
+
+    /* --- floor grid --- */
+    var ext = Math.max(W, D) * 0.78;
+    var step = niceStep(Math.max(W, D)/5);
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = hexRGBA(pal.accent, 0.075);
+    ctx.beginPath();
+    for (var g = -Math.floor(ext/step)*step; g <= ext + 0.001; g += step){
+      var a1 = P(g, 0, -ext), b1 = P(g, 0, ext);
+      ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y);
+      var a2 = P(-ext, 0, g), b2 = P(ext, 0, g);
+      ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y);
+    }
+    ctx.stroke();
+    /* soft ground glow under the model */
+    var c0 = P(0, 0, 0);
+    var rad = Math.max(W, D) * k * 0.62;
+    var grd = ctx.createRadialGradient(c0.x, c0.y, rad*0.12, c0.x, c0.y, rad);
+    grd.addColorStop(0, hexRGBA(pal.accent, 0.055));
+    grd.addColorStop(1, hexRGBA(pal.accent, 0));
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.ellipse(c0.x, c0.y, rad, rad*0.42, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    /* --- faces, far to near --- */
+    var mat = MATS[S.color] || MATS.clear;
+    var LX = -0.42, LY = 0.78, LZ = -0.46;
+    faces.sort(function(a, b){ return b.depth - a.depth; });
+    for (i = 0; i < faces.length; i++){
+      f = faces[i];
+      /* view-space normal = (dot(n,right), dot(n,up), depth-axis) */
+      var nx = f.n[0]*cyaw - f.n[2]*syaw;
+      var ny2 = f.n[1]*ce - (f.n[0]*syaw + f.n[2]*cyaw)*se;
+      var nz2 = -(f.n[0]*syaw*ce + f.n[1]*se + f.n[2]*cyaw*ce);
+      var nlen = Math.sqrt(nx*nx + ny2*ny2 + nz2*nz2) || 1;
+      var lam = Math.max(0, (nx*LX + ny2*LY + nz2*LZ)/nlen);
+      var shade = f.large ? (0.62 + 0.50*lam) : (0.80 + 0.55*lam);
+      var col = f.gray ? [200, 206, 214] : (f.pocketShadow ? [140, 148, 160] : (f.wallGray ? [108, 116, 128] : (f.large ? mat.face : mat.edge)));
+      var alpha = (f.gray || f.wallGray || f.pocketShadow) ? (0.95 + 0.04*lam) : ((f.large ? mat.fa : mat.ea) * (0.94 + 0.10*lam));
+      var r = Math.min(255, Math.round(col[0]*shade));
+      var gg = Math.min(255, Math.round(col[1]*shade));
+      var bb = Math.min(255, Math.round(col[2]*shade));
+
+      ctx.beginPath();
+      ctx.moveTo(ox + f.p[0].x*k, oy - f.p[0].y*k);
+      var scr;
+      for (j = 1; j < f.p.length; j++){
+        scr = f.p[j];
+        ctx.lineTo(ox + scr.x*k, oy - scr.y*k);
+      }
+      ctx.closePath();
+      /* 상부 원형 홀 — 반대 감김으로 빼서 실제로 뚫린 구멍으로 그린다 */
+      if (f.hp){
+        for (var hi2 = 0; hi2 < f.hp.length; hi2++){
+          var rp = f.hp[hi2];
+          ctx.moveTo(ox + rp[0].x*k, oy - rp[0].y*k);
+          for (var rj = 1; rj < rp.length; rj++) ctx.lineTo(ox + rp[rj].x*k, oy - rp[rj].y*k);
+          ctx.closePath();
+        }
+      }
+      ctx.fillStyle = 'rgba(' + r + ',' + gg + ',' + bb + ',' + alpha.toFixed(3) + ')';
+      ctx.fill();
+      if (f.noline) continue;
+      ctx.lineWidth = f.pocketRim ? 1.0 : (f.large ? 0.9 : 1.1);
+      ctx.strokeStyle = f.pocketRim
+        ? 'rgba(70,78,90,0.65)'
+        : ('rgba(' + Math.min(255, Math.round(mat.edge[0]*shade)) + ',' +
+                        Math.min(255, Math.round(mat.edge[1]*shade)) + ',' +
+                        Math.min(255, Math.round(mat.edge[2]*shade)) + ',' + (f.large ? 0.55 : 0.9) + ')');
+      ctx.stroke();
+    }
+
+    /* --- dimensions --- */
+    var pad = Math.max(W, D) * 0.13 + 18;
+    var dims = [
+      {a:[-W/2, 0, D/2 + pad], b:[W/2, 0, D/2 + pad], e1:[-W/2, 0, D/2], e2:[W/2, 0, D/2], txt:'W ' + fmt(W)},
+      {a:[W/2 + pad, 0, D/2], b:[W/2 + pad, 0, -D/2], e1:[W/2, 0, D/2], e2:[W/2, 0, -D/2], txt:'D ' + fmt(D)},
+      {a:[W/2 + pad*0.45, 0, -D/2 - pad*0.5], b:[W/2 + pad*0.45, H, -D/2 - pad*0.5], e1:[W/2, 0, -D/2], e2:[W/2, H, -D/2], txt:'H ' + fmt(H)}
+    ];
+    function head(from, to){
+      var dx = to.x - from.x, dy = to.y - from.y;
+      var len = Math.sqrt(dx*dx + dy*dy) || 1;
+      dx /= len; dy /= len;
+      var L = 7.5, Wd = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(to.x, to.y);
+      ctx.lineTo(to.x - dx*L + (-dy)*Wd, to.y - dy*L + dx*Wd);
+      ctx.lineTo(to.x - dx*L - (-dy)*Wd, to.y - dy*L - dx*Wd);
+      ctx.closePath();
+      ctx.fillStyle = hexRGBA(pal.mark, 0.9);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (i = 0; i < dims.length; i++){
+      var dm = dims[i];
+      var A = P(dm.a[0], dm.a[1], dm.a[2]);
+      var B = P(dm.b[0], dm.b[1], dm.b[2]);
+      var E1 = P(dm.e1[0], dm.e1[1], dm.e1[2]);
+      var E2 = P(dm.e2[0], dm.e2[1], dm.e2[2]);
+
+      /* extension hairlines */
+      ctx.beginPath();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.28);
+      ctx.lineWidth = 1;
+      ctx.moveTo(E1.x, E1.y); ctx.lineTo(A.x, A.y);
+      ctx.moveTo(E2.x, E2.y); ctx.lineTo(B.x, B.y);
+      ctx.stroke();
+
+      /* dimension line */
+      ctx.beginPath();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.85);
+      ctx.lineWidth = 1.2;
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+      ctx.stroke();
+
+      /* arrowheads */
+      head(A, B); head(B, A);
+
+      /* label chip */
+      var mx = (A.x + B.x)/2, my = (A.y + B.y)/2;
+      ctx.font = '600 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+      var tw = ctx.measureText(dm.txt).width;
+      var cw = tw + 11, ch = 16;
+      var lx = clamp(mx - cw/2, 2, VW - cw - 2);
+      var ly = clamp(my - ch/2, 2, VH - ch - 2);
+      ctx.fillStyle = hexRGBA(pal.stage, 0.92);
+      rr(lx, ly, cw, ch, 4);
+      ctx.fill();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.22);
+      ctx.lineWidth = 1;
+      rr(lx, ly, cw, ch, 4);
+      ctx.stroke();
+      ctx.fillStyle = hexRGBA(pal.mark, 0.95);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dm.txt, lx + 5.5, ly + ch/2 + 0.5);
+    }
+    ctx.restore();
+  }
+
+  function rr(x, y, w, h, r){    if (ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* ============================== ui ============================== */
+  function buildForms(){
+    var host = $('forms');
+    if (!host) return;
+    var html = '';
+    Object.keys(FORMS).forEach(function(key){
+      var f = FORMS[key];
+      html += '<button type="button" class="formbtn' + (key === S.form ? ' on' : '') + '" data-form="' + key + '" aria-pressed="' + (key === S.form) + '">' +
+        '<span class="fi">' + f.icon + '</span>' +
+        '<span class="ft">' + f.name + '</span>' +
+        '<span class="fsb">' + f.sub + '</span></button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== host && !(el.dataset && el.dataset.form)) el = el.parentElement;
+      if (!el || el === host || !el.dataset || !el.dataset.form) return;
+      setState({form: el.dataset.form});
+    });
+  }
+
+  function buildThicks(){
+    var host = $('thicks');
+    if (!host) return;
+    var html = '';
+    THICKS.forEach(function(t){
+      html += '<button type="button" class="chip' + (t === S.t ? ' on' : '') + '" data-t="' + t + '">' + t + 'T</button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== host && !(el.dataset && el.dataset.t)) el = el.parentElement;
+      if (!el || el === host || !el.dataset || !el.dataset.t) return;
+      setState({t: parseInt(el.dataset.t, 10)});
+    });
+  }
+
+  function buildColors(){
+    var host = $('colors');
+    if (!host) return;
+    var html = '';
+    Object.keys(MATS).forEach(function(key){
+      var m = MATS[key];
+      html += '<button type="button" class="cbtn' + (key === S.color ? ' on' : '') + '" data-color="' + key + '" aria-pressed="' + (key === S.color) + '">' +
+        '<i class="dot" style="background:' + m.sw + '"></i><span>' + m.short + '</span></button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== host && !(el.dataset && el.dataset.color)) el = el.parentElement;
+      if (!el || el === host || !el.dataset || !el.dataset.color) return;
+      setState({color: el.dataset.color});
+    });
+  }
+
+  function buildHoleCounts(){
+    var host = $('holeCounts');
+    if (!host) return;
+    var html = '';
+    HOLE_COUNTS.forEach(function(n){
+      html += '<button type="button" class="chip' + (n === S.hole ? ' on' : '') + '" data-hole="' + n + '">' +
+        (n ? n : '없음') + '</button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== host && !(el.dataset && el.dataset.hole)) el = el.parentElement;
+      if (!el || el === host || !el.dataset || !el.dataset.hole) return;
+      setState({hole: parseInt(el.dataset.hole, 10)});
+    });
+  }
+
+  var DIMS = [{k:'w', range:'wRange', num:'wNum'}, {k:'d', range:'dRange', num:'dNum'}, {k:'h', range:'hRange', num:'hNum'}];
+
+  function wireDims(){
+    DIMS.forEach(function(d){
+      var r = $(d.range), n = $(d.num);
+      if (r) r.addEventListener('input', function(){
+        setState(setterFor(d.k, clamp(parseFloat(r.value) || LIMITS[d.k][0], LIMITS[d.k][0], LIMITS[d.k][1])));
+      });
+      if (n){
+        n.addEventListener('input', function(){
+          var v = parseInt(String(n.value).replace(/[^\d]/g, ''), 10);
+          if (isNaN(v)) return;
+          setState(setterFor(d.k, clamp(v, LIMITS[d.k][0], LIMITS[d.k][1])));
+        });
+        n.addEventListener('change', function(){ n.value = S[d.k]; });
+        n.addEventListener('blur', function(){ n.value = S[d.k]; });
+      }
+    });
+  }
+  function setterFor(k, v){ var o = {}; o[k] = Math.round(v); return o; }
+
+  function buildPocketDepths(){
+    var host = $('pocketDepths');
+    if (!host) return;
+    var html = '';
+    POCKET_DEPTHS.forEach(function(d){
+      html += '<button type="button" class="chip' + (d === S.pocket ? ' on' : '') + '" data-pocket="' + d + '">' +
+        (d ? ('-' + d + 'mm') : '없음') + '</button>';
+    });
+    host.innerHTML = html;
+    host.addEventListener('click', function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
+      if (!el) return;
+      var v = parseInt(el.dataset.pocket, 10) || 0;
+      setState({pocket: Math.min(v, Math.max(S.t - 1, 0))});
+    });
+  }
+
+  function wireHoleSpacings(){
+    var gEl = $('holeGapNum'), sEl = $('holeSideNum'), fEl = $('holeFBNum');
+    function saveHS(){
+      try {
+        if (HS.gap === null) localStorage.removeItem(KEY.holeGap); else localStorage.setItem(KEY.holeGap, String(HS.gap));
+        if (HS.side === null) localStorage.removeItem(KEY.holeSide); else localStorage.setItem(KEY.holeSide, String(HS.side));
+        if (HS.fb === null) localStorage.removeItem(KEY.holeFB); else localStorage.setItem(KEY.holeFB, String(HS.fb));
+      } catch(e){}
+      syncUI();
+      requestRender();
+    }
+    if (gEl) gEl.addEventListener('input', function(){
+      var v = parseFloat(gEl.value);
+      if (isNaN(v)) return;
+      HS.gap = v; HS.side = null;
+      saveHS();
+    });
+    if (sEl) sEl.addEventListener('input', function(){
+      var v = parseFloat(sEl.value);
+      if (isNaN(v)) return;
+      HS.side = v; HS.gap = null;
+      saveHS();
+    });
+    if (fEl) fEl.addEventListener('input', function(){
+      var v = parseFloat(fEl.value);
+      if (isNaN(v)) return;
+      HS.fb = v;
+      saveHS();
+    });
+  }
+
+  function wireHoleDia(){
+    var r = $('holeRange'), n = $('holeNum');
+    function put(v){
+      var hi = holeLimit(S.w, S.d, S.h, S.t, S.hole);
+      setState({holeDia: clamp(Math.round(v) || 20, 20, Math.max(hi, 20))});
+    }
+    if (r) r.addEventListener('input', function(){ put(parseFloat(r.value)); });
+    if (n){
+      n.addEventListener('input', function(){
+        var v = parseInt(String(n.value).replace(/[^\d]/g, ''), 10);
+        if (isNaN(v)) return;
+        put(v);
+      });
+      n.addEventListener('change', function(){ n.value = S.holeDia; });
+      n.addEventListener('blur', function(){ n.value = S.holeDia; });
+    }
+  }
+
+  function syncUI(){
+    var model = buildParts(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket, HS);
+    var mat = MATS[S.color] || MATS.clear;
+    var hLim = holeLimit(S.w, S.d, S.h, S.t, S.hole);
+
+    var spec = $('specTop');
+    if (spec) spec.innerHTML = '<b>' + S.w + '</b><span class="x">×</span><b>' + S.d + '</b><span class="x">×</span><b>' + S.h + '</b><span class="u">mm</span>';
+
+    var tag = $('stageTag');
+    if (tag) tag.textContent = FORMS[S.form].tag;
+
+    var ds = $('dockSpec');
+    if (ds) ds.textContent = S.w + ' × ' + S.d + ' × ' + S.h + ' · ' + S.t + 'T · ' + mat.short +
+      (S.form === 'step' && S.hole ? ' · Φ' + S.holeDia + '홀 ×' + S.hole : '') +
+      (S.form === 'step' && S.pocket ? ' · 단차 -' + S.pocket + 'mm' : '');
+
+    var dt = $('dockTotals'), area = $('areaOut'), weight = $('weightOut');
+    if (area) area.textContent = model.area.toFixed(2);
+    if (weight) weight.textContent = model.weight.toFixed(2);
+    if (dt) dt.textContent = model.area.toFixed(2) + '㎡ · ' + model.weight.toFixed(2) + 'kg';
+
+    var pc = $('partCount');
+    if (pc) pc.textContent = model.parts.length + '종 · ' + model.pieces + '장';
+
+    /* rows */
+    var list = $('cutlist');
+    if (list){
+      var maxDim = 1;
+      model.parts.forEach(function(p){ maxDim = Math.max(maxDim, p.w, p.h); });
+      var html = '';
+      model.parts.forEach(function(p){
+        var sc = 26/maxDim;
+        var sw = Math.max(8, Math.round(p.w*sc)), shh = Math.max(8, Math.round(p.h*sc));
+        var shape;
+        if (p.sil){
+          var pts = [];
+          for (var si = 0; si < p.sil.length; si++){
+            pts.push((0.8 + p.sil[si][0]*(sw - 1.6)).toFixed(1) + ',' + (0.8 + p.sil[si][1]*(shh - 1.6)).toFixed(1));
+          }
+          shape = '<svg width="' + sw + '" height="' + shh + '"><polygon points="' + pts.join(' ') + '"/></svg>';
+        } else {
+          shape = '<svg width="' + sw + '" height="' + shh + '"><rect x="0.5" y="0.5" width="' +
+            Math.max(sw - 1, 1) + '" height="' + Math.max(shh - 1, 1) + '"/></svg>';
+        }
+        html += '<div class="cutrow">' +
+          '<span class="swatch">' + shape + '</span>' +
+          '<span class="cname">' + p.name + '</span>' +
+          '<span class="cqty">×' + p.qty + '</span>' +
+          '<span class="cdim mono">' + fmt(p.w) + ' × ' + fmt(p.h) +
+            (p.note ? '<i class="cdnote">' + p.note + '</i>' : '') + '</span>' +
+          '</div>';
+      });
+      list.innerHTML = html;
+    }
+
+    /* footnote */
+    var fn = $('footNote');
+    if (fn){
+      fn.textContent = '외경(W·D·H) 기준 · 아크릴 비중 1.19 · 톱날 여유(kerf) 미포함 · 실제 제작 치수·공차는 발주 전 최종 확인' +
+        (S.form === 'step'
+          ? ' · 계단 측판은 외곽 ' + fmt(S.d) + ' × ' + fmt(S.h) + ' 재단(실면적 2/3) · 1단 앞면과 세로 연결판은 같은 치수'
+          : '');
+    }
+
+    /* segmented states */
+    var host;
+    host = $('forms');
+    if (host){
+      var btns = host.querySelectorAll('.formbtn');
+      for (var i = 0; i < btns.length; i++){
+        var on = btns[i].dataset.form === S.form;
+        btns[i].classList.toggle('on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    host = $('thicks');
+    if (host){
+      var chips = host.querySelectorAll('.chip');
+      for (var j = 0; j < chips.length; j++) chips[j].classList.toggle('on', parseInt(chips[j].dataset.t, 10) === S.t);
+    }
+    host = $('colors');
+    if (host){
+      var cbs = host.querySelectorAll('.cbtn');
+      for (var m2 = 0; m2 < cbs.length; m2++){
+        var on2 = cbs[m2].dataset.color === S.color;
+        cbs[m2].classList.toggle('on', on2);
+        cbs[m2].setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      }
+    }
+    host = $('holeCounts');
+    if (host){
+      var hcs = host.querySelectorAll('.chip');
+      for (var hc2 = 0; hc2 < hcs.length; hc2++){
+        hcs[hc2].classList.toggle('on', parseInt(hcs[hc2].dataset.hole, 10) === S.hole);
+      }
+    }
+    host = $('pocketDepths');
+    if (host){
+      var pks = host.querySelectorAll('.chip');
+      var maxPk = Math.max(S.t - 1, 0);
+      for (var pk2 = 0; pk2 < pks.length; pk2++){
+        var pv = parseInt(pks[pk2].dataset.pocket, 10);
+        pks[pk2].classList.toggle('on', pv === S.pocket);
+        pks[pk2].disabled = pv > maxPk;
+        pks[pk2].style.opacity = (pv > maxPk) ? '0.35' : '';
+      }
+    }
+
+    /* 원형 홀 컨트롤 (계단식일 때만) */
+    var hs = $('holeSect');
+    if (hs) hs.style.display = (S.form === 'step') ? '' : 'none';
+    var hr = $('holeDiaRow');
+    if (hr) hr.style.display = S.hole ? '' : 'none';
+    var diaR = $('holeRange'), diaN = $('holeNum');
+    if (diaR){
+      diaR.max = String(Math.max(hLim, 20));
+      diaR.value = S.holeDia;
+      diaR.style.setProperty('--p', (((S.holeDia - 20)/(Math.max(hLim, 20) - 20 || 1))*100).toFixed(1) + '%');
+    }
+    if (diaN && document.activeElement !== diaN){ diaN.value = S.holeDia; diaN.max = String(Math.max(hLim, 20)); }
+    var hsi = $('holeSpacingInfo'), gEl = $('holeGapNum'), sEl = $('holeSideNum'), fEl = $('holeFBNum');
+    if (S.form === 'step' && S.hole > 0){
+      var dEff = Math.min(S.holeDia, hLim);
+      var hlUI = holeLayout(S.w, S.d, S.t, S.hole, dEff/2, HS);
+      if (gEl){
+        gEl.disabled = (S.hole <= 1);
+        if (document.activeElement !== gEl) gEl.value = (S.hole > 1) ? fmt(hlUI.gap) : '';
+      }
+      if (sEl){
+        sEl.disabled = (S.hole <= 1);
+        if (document.activeElement !== sEl) sEl.value = fmt(hlUI.side);
+      }
+      if (fEl && document.activeElement !== fEl){
+        fEl.value = fmt(hlUI.fbFront);
+      }
+      if (hsi){
+        hsi.textContent = (S.hole > 1 ? ('중심간격 ' + fmt(hlUI.gap + dEff) + 'mm · ') : '1개 중앙 · ') +
+          '뒤 여백 ' + fmt(hlUI.fbBack) + 'mm';
+      }
+    } else {
+      if (hsi) hsi.textContent = '';
+    }
+
+    /* inputs */
+    DIMS.forEach(function(d){
+      var r = $(d.range), n = $(d.num);
+      var lo = LIMITS[d.k][0], hi = LIMITS[d.k][1];
+      if (r){
+        r.value = S[d.k];
+        r.style.setProperty('--p', (((S[d.k] - lo)/(hi - lo))*100).toFixed(1) + '%');
+      }
+      if (n && document.activeElement !== n) n.value = S[d.k];
+    });
+
+    /* client-only mode */
+    if (document.body) document.body.classList.toggle('client-mode', !!clientView);
+    var isStandalone = (typeof window !== 'undefined' && !!window.__CLIENT_PRESET__);
+    var ct = $('clientToggle');
+    if (ct){
+      ct.style.display = isStandalone ? 'none' : '';
+      ct.textContent = clientView ? '편집 모드' : '제품만 보기';
+      ct.setAttribute('aria-pressed', clientView ? 'true' : 'false');
+    }
+    var sb0 = $('shareBtn');
+    if (sb0 && isStandalone) sb0.style.display = 'none';
+
+    /* preset highlight */
+    var vhost = document.querySelector('.views');
+    if (vhost){
+      var vb = vhost.querySelectorAll('button');
+      for (var vi = 0; vi < vb.length; vi++){
+        var nm = vb[vi].dataset.view;
+        vb[vi].classList.toggle('on', nm === activeView);
+      }
+    }
+  }
+
+  var activeView = 'iso';
+  function setState(patch){
+    var changed = false;
+    Object.keys(patch).forEach(function(k){
+      if (S[k] === patch[k]) return;
+      S[k] = patch[k];
+      changed = true;
+      try { localStorage.setItem(KEY[k], String(patch[k])); } catch(e){}
+    });
+    if (!changed) return;
+    /* 홀 지름은 현재 단 치수·개수에 맞는 범위로, 오목단차는 판재 두께(T-1) 내로 다듬기 */
+    var lim = holeLimit(S.w, S.d, S.h, S.t, S.hole);
+    if (S.holeDia > lim){
+      S.holeDia = lim;
+      try { localStorage.setItem(KEY.holeDia, String(lim)); } catch(e){}
+    }
+    var maxPk2 = Math.max(S.t - 1, 0);
+    if (S.pocket > maxPk2){
+      S.pocket = maxPk2;
+      try { localStorage.setItem(KEY.pocket, String(maxPk2)); } catch(e){}
+    }
+    syncUI();
+    requestRender();
+  }
+
+  /* ============================== interaction ============================== */
+  var VIEWS = {iso:[0.72, 0.44], front:[0, 0.045], side:[Math.PI/2, 0.045], top:[0, 1.52], bottom:[0, -1.52]};
+
+  function goView(name){
+    var t = VIEWS[name];
+    if (!t) return;
+    activeView = name;
+    var ty = t[0], te = t[1];
+    while (ty - view.yaw > Math.PI) ty -= Math.PI*2;
+    while (ty - view.yaw < -Math.PI) ty += Math.PI*2;
+    tween = {y0:view.yaw, y1:ty, e0:view.elev, e1:te, t0:(Date.now ? Date.now() : 0), dur:360};
+    syncUI();
+    stepTween();
+  }
+  function stepTween(){
+    if (!tween) return;
+    var now = Date.now ? Date.now() : 0;
+    var p = Math.min(1, (now - tween.t0)/tween.dur);
+    var e = 1 - Math.pow(1 - p, 3);
+    view.yaw = tween.y0 + (tween.y1 - tween.y0)*e;
+    view.elev = tween.e0 + (tween.e1 - tween.e0)*e;
+    render();
+    if (p < 1) requestAnimationFrame(stepTween);
+    else tween = null;
+  }
+
+  function wireCanvas(){
+    if (!cv) return;
+    var pointers = new Map(), last = null, pinch = 0;
+
+    function dist(){
+      var it = pointers.values();
+      var a = it.next().value, b = it.next().value;
+      if (!a || !b) return 0;
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return Math.sqrt(dx*dx + dy*dy);
+    }
+
+    cv.addEventListener('pointerdown', function(e){
+      try { cv.setPointerCapture(e.pointerId); } catch(err){}
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      cv.classList.add('dragging');
+      tween = null;
+      if (pointers.size === 1) last = {x:e.clientX, y:e.clientY};
+      if (pointers.size === 2) pinch = dist();
+    });
+
+    cv.addEventListener('pointermove', function(e){
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pointers.size === 1 && last){
+        var dx = e.clientX - last.x, dy = e.clientY - last.y;
+        last = {x:e.clientX, y:e.clientY};
+        view.yaw -= dx*0.0085;
+        view.elev = clamp(view.elev + dy*0.0075, -1.54, 1.54);
+        if (activeView !== null){ activeView = null; syncUI(); }
+        requestRender();
+      } else if (pointers.size === 2 && pinch > 0){
+        var d = dist();
+        if (d > 0){
+          view.zoom = clamp(view.zoom * (d/pinch), 0.55, 2.6);
+          pinch = d;
+          requestRender();
+        }
+      }
+    });
+
+    function up(e){
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0){ cv.classList.remove('dragging'); last = null; pinch = 0; }
+      else if (pointers.size === 1){ pinch = 0; var only = pointers.values().next().value; last = {x:only.x, y:only.y}; }
+    }
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', function(e){ if (e.buttons === 0) up(e); });
+
+    cv.addEventListener('wheel', function(e){
+      e.preventDefault();
+      var f = Math.pow(1.0016, -e.deltaY);
+      view.zoom = clamp(view.zoom*f, 0.55, 2.6);
+      requestRender();
+    }, {passive:false});
+  }
+
+  function wireButtons(){
+    var zi = $('zoomIn'), zo = $('zoomOut');
+    if (zi) zi.addEventListener('click', function(){ view.zoom = clamp(view.zoom*1.22, 0.55, 2.6); requestRender(); });
+    if (zo) zo.addEventListener('click', function(){ view.zoom = clamp(view.zoom/1.22, 0.55, 2.6); requestRender(); });
+
+    var ct = $('clientToggle');
+    if (ct) ct.addEventListener('click', function(){
+      clientView = !clientView;
+      try { localStorage.setItem(KEY_CLIENT, clientView ? '1' : '0'); } catch(e){}
+      syncUI();
+      setTimeout(function(){ fitCanvas(); render(); }, 40);
+    });
+
+    function buildClientHTML(){
+      var st = document.querySelector('style');
+      var scEl = document.scripts && document.scripts[0];
+      var stageEl = document.querySelector('.stage');
+      var topEl = document.querySelector('.top');
+      if (!st || !scEl || !stageEl || !topEl) return '';
+      var preset = JSON.stringify({
+        form:S.form, w:S.w, d:S.d, h:S.h, t:S.t, color:S.color, hole:S.hole, holeDia:S.holeDia, pocket:S.pocket,
+        holeGap:HS.gap, holeSide:HS.side, holeFB:HS.fb
+      });
+      return '<!doctype html><html lang="ko" data-wide><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+        '<title>세종아크릴 3D 미리보기 (' + S.w + '×' + S.d + '×' + S.h + ')</title>' +
+        '<style>' + st.textContent + '</style></head><body class="client-mode">' +
+        '<div class="sheet">' + topEl.outerHTML + '<main class="grid">' + stageEl.outerHTML + '</main></div>' +
+        '\x3cscript>window.__CLIENT_PRESET__=' + preset + ';\x3c/script>' +
+        '\x3cscript>' + scEl.textContent + '\x3c/script></body></html>';
+    }
+
+    function buildShareURL(){
+      var p = [
+        'f=' + encodeURIComponent(S.form),
+        'w=' + S.w, 'd=' + S.d, 'h=' + S.h, 't=' + S.t,
+        'c=' + encodeURIComponent(S.color),
+        'hc=' + S.hole, 'hd=' + S.holeDia, 'pd=' + S.pocket
+      ];
+      if (HS.gap !== null) p.push('hg=' + HS.gap);
+      if (HS.side !== null) p.push('hs=' + HS.side);
+      if (HS.fb !== null) p.push('hf=' + HS.fb);
+      return 'https://methlic.github.io/sejong-3d/?' + p.join('&');
+    }
+
+    var sb = $('shareBtn'), sm = $('shareModal'), sc = $('shareCloseBtn'), sp = $('sharePngBtn'), sh = $('shareHtmlBtn');
+    var sli = $('shareLinkInput'), scb = $('shareCopyBtn'), sclb = $('shareChatLinkBtn');
+    if (sb && sm) sb.addEventListener('click', function(){
+      var shareUrl = buildShareURL();
+      if (sli) sli.value = shareUrl;
+      if (sclb) sclb.href = 'prompt:아크릴 3D 미리보기 현재 치수의 카톡 공유 웹 링크(' + shareUrl + ')를 채팅으로 보내 주세요.';
+      if (scb) scb.textContent = '링크 복사';
+      if (sp && cv && cv.toDataURL){
+        try {
+          sp.href = cv.toDataURL('image/png');
+          sp.download = '세종아크릴_' + S.w + 'x' + S.d + 'x' + S.h + '.png';
+        } catch(e){}
+      }
+      if (sh){
+        try {
+          var htmlStr = buildClientHTML();
+          sh.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlStr);
+          sh.download = '세종아크릴_3D_' + S.w + 'x' + S.d + 'x' + S.h + '.html';
+        } catch(e){}
+      }
+      sm.classList.add('open');
+    });
+    if (sli) sli.addEventListener('click', function(){ sli.select(); });
+    if (scb && sli) scb.addEventListener('click', function(){
+      var val = sli.value;
+      function done(){
+        scb.textContent = '복사됨!';
+        setTimeout(function(){ scb.textContent = '링크 복사'; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(val).then(done).catch(function(){
+          sli.select();
+          try { document.execCommand('copy'); done(); } catch(e){}
+        });
+      } else {
+        sli.select();
+        try { document.execCommand('copy'); done(); } catch(e){}
+      }
+    });
+    if (sc && sm) sc.addEventListener('click', function(){ sm.classList.remove('open'); });
+    if (sm) sm.addEventListener('click', function(e){ if (e.target === sm) sm.classList.remove('open'); });
+
+    var vhost = document.querySelector('.views');
+    if (vhost) vhost.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== vhost && !(el.dataset && el.dataset.view)) el = el.parentElement;
+      if (!el || el === vhost || !el.dataset || !el.dataset.view) return;
+      goView(el.dataset.view);
+    });
+  }
+
+  /* ============================== sizing ============================== */
+  function fitCanvas(){
+    if (!cv || !ctx) return;
+    var rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : {width:VW, height:VH};
+    if (rect.width < 4 || rect.height < 4) return;
+    DPR = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
+    VW = rect.width; VH = rect.height;
+    cv.width = Math.round(rect.width*DPR);
+    cv.height = Math.round(rect.height*DPR);
+    if (ctx.setTransform) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function wireResize(){
+    if (typeof ResizeObserver === 'function'){
+      try { new ResizeObserver(function(){ fitCanvas(); render(); }).observe(cv); } catch(e){}
+    }
+    window.addEventListener('resize', function(){ fitCanvas(); render(); });
+    if (window.matchMedia){
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function(){ syncUI(); requestRender(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  /* ============================== boot ============================== */
+  buildForms();
+  buildThicks();
+  buildColors();
+  buildHoleCounts();
+  buildPocketDepths();
+  wireDims();
+  wireHoleDia();
+  wireHoleSpacings();
+  wireCanvas();
+  wireButtons();
+  wireResize();
+  syncUI();
+  fitCanvas();
+  render();
+  /* the screen can still be settling when the page opens */
+  setTimeout(function(){ fitCanvas(); render(); }, 60);
+  setTimeout(function(){ fitCanvas(); render(); }, 320);
+
+  /* test / maintenance hook */
+  window.__sejong = {S:S, view:view, set:setState, build:buildParts, render:render, goView:goView,
+                     fmt:fmt, holeLimit:holeLimit, VIEWS:VIEWS};
+})();
+</script>
+</body>
+</html>
