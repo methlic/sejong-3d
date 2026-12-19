@@ -539,6 +539,72 @@
   .oclist{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px}
   .oclist .oc{font-family:var(--mono); font-size:10px; color:var(--mark); background:var(--mark-soft); border-radius:6px; padding:2px 6px; letter-spacing:-.02em}
 
+  /* ---------- one-sheet cut drawing (재단도 한 장) ---------- */
+  .drawsheet{
+    background:#FCFDFB; color:#131A20; border:1px solid #C9D4D9; border-radius:12px;
+    padding:13px 12px 11px; font-size:11px; line-height:1.45; letter-spacing:-.01em;
+    box-shadow:0 1px 2px rgba(13,19,23,.05); min-width:0; position:relative;
+  }
+  .drawsheet *{box-sizing:border-box}
+  .ds-row1{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .ds-brand{font-family:var(--cond); font-size:10px; font-weight:700; letter-spacing:.14em; color:#0A7C8C; text-transform:uppercase}
+  .ds-time{font-family:var(--mono); font-size:10.5px; font-weight:600; color:#131A20; white-space:nowrap}
+  .ds-row2{display:flex; align-items:baseline; gap:7px; margin-top:2px; flex-wrap:wrap}
+  .ds-title{margin:0; font-size:17.5px; font-weight:800; letter-spacing:-.035em; line-height:1.2}
+  .ds-form{font-size:11px; font-weight:700; color:#0A7C8C; letter-spacing:-.02em}
+  .ds-fno{margin-left:auto; font-family:var(--mono); font-size:9.5px; font-weight:600; color:#4A5762; white-space:nowrap}
+  .ds-meta{display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; margin-top:9px; padding:8px 9px; background:#F1F5F7; border-radius:9px}
+  .ds-meta span{min-width:0}
+  .ds-meta i{display:block; font-style:normal; font-size:8.5px; color:#7F8D99; letter-spacing:-.01em}
+  .ds-meta b{display:block; font-size:11px; font-weight:700; color:#131A20; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ds-block{margin-top:12px; padding-top:10px; border-top:1px solid #DFE6E9; min-width:0}
+  .ds-h{display:flex; align-items:baseline; gap:5px; margin-bottom:6px; min-width:0}
+  .ds-h b{font-family:var(--mono); font-size:9.5px; font-weight:700; color:#0A7C8C; letter-spacing:.02em}
+  .ds-h span{font-size:11.5px; font-weight:800; letter-spacing:-.02em; color:#131A20}
+  .ds-h em{margin-left:auto; font-style:normal; font-family:var(--mono); font-size:8.5px; color:#7F8D99; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ds-cv{display:block; width:100%; height:190px; border:1px solid #E3EAED; border-radius:9px; background:#F7FAFA}
+  .ds-cap{margin:6px 0 0; font-size:10px; line-height:1.5; color:#4A5762; letter-spacing:-.01em; word-break:keep-all}
+  .ds-tbl{width:100%; border-collapse:collapse; table-layout:fixed; font-size:10px; line-height:1.35}
+  .ds-tbl th{font-size:8.5px; font-weight:700; color:#7F8D99; text-align:left; padding:0 4px 4px; border-bottom:1px solid #C9D4D9; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ds-tbl td{padding:5px 4px; border-bottom:1px solid #E4EAED; vertical-align:top; color:#131A20; letter-spacing:-.02em; word-break:keep-all; overflow-wrap:anywhere}
+  .ds-tbl tfoot td{border-bottom:0; border-top:1px solid #C9D4D9; font-weight:700}
+  .ds-ang th:nth-child(1){width:26%}
+  .ds-ang th:nth-child(2){width:22%}
+  .ds-ang .a-k{font-weight:700}
+  .ds-ang .a-a{font-weight:700; color:#0A7C8C; white-space:nowrap}
+  .ds-ang .a-d{color:#4A5762; font-size:9.5px}
+  .ds-pt .c-no{width:26px; color:#7F8D99}
+  .ds-pt .c-nm b{display:block; font-weight:700; font-size:10.5px}
+  .ds-pt .c-nm small{display:block; margin-top:1px; font-size:8.5px; line-height:1.4; color:#7F8D99; font-weight:500}
+  .ds-pt .c-dim{width:88px; text-align:right; white-space:nowrap; font-size:10.5px; font-weight:600}
+  .ds-pt th.c-dimh{white-space:normal; text-align:right; line-height:1.25; padding-bottom:3px}
+  .ds-pt .c-qt{width:32px; text-align:right; white-space:nowrap; font-size:10.5px; font-weight:600}
+  .ds-pt tfoot .c-dim{font-weight:700}
+  .ds-total{margin:6px 0 0; font-size:9.5px; color:#4A5762; line-height:1.5}
+  .ds-total b{color:#131A20}
+  .ds-mini-label{margin-top:8px; font-family:var(--mono); font-size:8.5px; color:#7F8D99; line-height:1.5; letter-spacing:-.02em}
+  .ds-boards{display:grid; grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:7px; margin-top:5px}
+  .ds-board{min-width:0; max-width:142px; border:1px solid #E3EAED; border-radius:8px; padding:5px 5px 4px; background:#FAFCFC}
+  .ds-bh{display:flex; align-items:baseline; justify-content:space-between; gap:4px; margin-bottom:3px}
+  .ds-bh b{font-size:9px; font-weight:700}
+  .ds-bh span{font-family:var(--mono); font-size:8px; color:#7F8D99; white-space:nowrap}
+  .ds-board .board{border-radius:5px; border-color:#E3EAED; background:#fff}
+  .drawsheet .board .bsheet{fill:#fff; stroke:#BFCBD1}
+  .drawsheet .board .bmargin{stroke:#D6DFE3}
+  .drawsheet .board .bpart{fill:rgba(10,124,140,.13); stroke:#0A7C8C}
+  .drawsheet .board .btxt{fill:#131A20}
+  .drawsheet .board .bdim{fill:#6E7C87}
+  .drawsheet .board .bnum{fill:#0A7C8C}
+  .ds-more{margin:5px 0 0; font-size:9px; color:#7F8D99}
+  .ds-nlist{margin:0; padding:0; list-style:none}
+  .ds-nlist li{position:relative; padding-left:12px; margin:3px 0 0; font-size:10px; line-height:1.5; color:#26333C; letter-spacing:-.02em; word-break:keep-all}
+  .ds-nlist li:before{content:""; position:absolute; left:2px; top:5px; width:4px; height:4px; border-radius:50%; background:#0A7C8C}
+  .ds-foot{display:flex; justify-content:space-between; gap:8px; margin-top:11px; padding-top:8px; border-top:1px solid #C9D4D9; font-family:var(--mono); font-size:8px; color:#7F8D99; letter-spacing:-.02em}
+  .ds-foot span:nth-child(2){text-align:center}
+  .ractions .wide{grid-column:1 / -1; border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700}
+  @media (prefers-color-scheme: dark){ .ractions .wide{color:#04191D} }
+  .ractions .wide:active{filter:brightness(.95); background:var(--accent); color:#fff}
+
   .toast{
     position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); z-index:45;
     transform:translateX(-50%) translateY(6px); max-width:calc(100vw - 36px);
@@ -3153,7 +3219,7 @@
     return out;
   }
 
-  function boardSVG(sh, no){
+  function boardSVG(sh, no, numMap){
     var W = CUT.w, H = CUT.h, mg = CUT.margin;
     var base = Math.max(W, H) / 46;
     var sw = Math.max(1, base * 0.07);
@@ -3183,7 +3249,8 @@
         o.push('<text class="bdim" x="' + (x + w - pad) + '" y="' + (y + h - pad) + '" text-anchor="end" style="font-size:' + (fd*1.05) + 'px">↻</text>');
       }
       if (w > base*0.95 && h > base*0.5){
-        o.push('<text class="bnum" x="' + (x + pad) + '" y="' + (y + h - pad) + '" style="font-size:' + (fd*0.92) + 'px">' + (i + 1) + '</text>');
+        var pn = (numMap && (numMap[it.name + '|' + w + '|' + h] || numMap[it.name + '|' + h + '|' + w])) || (i + 1);
+        o.push('<text class="bnum" x="' + (x + pad) + '" y="' + (y + h - pad) + '" style="font-size:' + (fd*0.92) + 'px">' + pn + '</text>');
       }
       o.push('</g>');
     }
@@ -3191,14 +3258,14 @@
     return o.join('');
   }
 
-  function sheetBlock(sh, no){
+  function sheetBlock(sh, no, numMap){
     var sheetArea = CUT.w * CUT.h, pa = 0, i;
     for (i = 0; i < sh.items.length; i++) pa += sh.items[i].w * sh.items[i].h;
     var y = sheetArea ? pa / sheetArea * 100 : 0;
     var s = [];
     s.push('<div class="bwrap">');
     s.push('<div class="bhead"><h3>' + no + '번 원장</h3><span>' + comm(CUT.w) + '×' + comm(CUT.h) + ' · ' + sh.items.length + '개 · 수율 ' + y.toFixed(1) + '%</span></div>');
-    s.push(boardSVG(sh, no));
+    s.push(boardSVG(sh, no, numMap));
     var oc = usefulOffcuts(sh.off || [], CUT.w, CUT.h);
     if (oc.length){
       s.push('<div class="oclabel">쓸 만한 자투리</div><div class="oclist">');
@@ -3257,6 +3324,9 @@
     var yPct = totalSheet > 0 ? m.placedArea / totalSheet * 100 : 0;
     var wPct = 100 - yPct;
     var h = [];
+    var sheetModel = buildSheetModel(res);
+    CUT.sheetModel = sheetModel;
+    h.push(sheetHTML(sheetModel));
     h.push('<div class="rtiles">');
     h.push(tile('필요 원장', comm(res.sheets.length), '장', comm(CUT.w) + '×' + comm(CUT.h), true));
     h.push(tile('수율', yPct.toFixed(1), '%', '', false));
@@ -3276,15 +3346,18 @@
       h.push('<p class="rwarn">' + m.unplaced + '개가 들어가지 않았습니다 — ' + esc(names.join(' · ')) +
         (CUT.limit > 0 ? ' · 원장 수 제한(' + CUT.limit + '장)을 늘려 보세요' : ' · 원장을 키우거나 부품을 나눠 보세요') + '</p>');
     }
-    h.push('<div class="ractions"><button type="button" id="copyBtn">결과 복사하기</button><button type="button" id="csvBtn">재단 목록 CSV 받기</button></div>');
+    h.push('<div class="ractions"><button type="button" class="wide" id="sheetPngBtn">재단도 PNG 저장</button><button type="button" id="copyBtn">결과 복사하기</button><button type="button" id="csvBtn">재단 목록 CSV 받기</button></div>');
     h.push('<div class="copybox" id="copyFallback" hidden><span>아래 내용을 길게 눌러 복사하세요</span><textarea readonly rows="8" id="copyArea"></textarea></div>');
-    for (i = 0; i < res.sheets.length; i++) h.push(sheetBlock(res.sheets[i], i + 1));
+    for (i = 0; i < res.sheets.length; i++) h.push(sheetBlock(res.sheets[i], i + 1, sheetModel.numMap));
     body.innerHTML = h.join('');
     if (info) info.textContent = '원장 ' + res.sheets.length + '장 · 수율 ' + yPct.toFixed(1) + '%';
+    var spb = $('sheetPngBtn');
+    if (spb) spb.addEventListener('click', function(){ saveSheetPNG(); });
     var cb = $('copyBtn');
     if (cb) cb.addEventListener('click', function(){ copyResult(); });
     var vb = $('csvBtn');
     if (vb) vb.addEventListener('click', function(){ saveCSV(); });
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(redrawSheetThumb); else redrawSheetThumb();
   }
 
   function renderRows(){
@@ -3446,6 +3519,882 @@
       if (card && card.scrollIntoView){
         try { card.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
       }
+    }
+  }
+
+  /* ================================================================ 재단도 한 장 (CUT SHEET) */
+  var DS = {
+    ink:'#131A20', ink2:'#4A5762', ink3:'#7F8D99', line:'#C5D0D6', line2:'#E4EAED',
+    acc:'#0A7C8C', accSoft:'rgba(10,124,140,.10)', mark:'#A2701F',
+    sans:'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif',
+    mono:'"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  };
+  var FORM_TITLE = {
+    open:'오픈형 진열대 · 윗면 오픈 5면', box:'수납통 · 뚜껑 포함 6면',
+    step:'계단식 진열대 · 3단', cover:'ㄷ자 보호커버 · 앞뒤 오픈 3면', disc:'원판 · 원형 판재'
+  };
+  var MAT_SHORT = { clear:'투명', milky:'유백', white:'백색', black:'흑색', bronze:'브론즈' };
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function nfmt(n){ var r = Math.round(n); return Math.abs(n - r) < 0.05 ? String(r) : (Math.round(n*10)/10).toFixed(1); }
+  function stampKST(d){
+    d = d || new Date();
+    try {
+      if (typeof Intl !== 'undefined' && Intl.DateTimeFormat){
+        var parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit',
+          day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(d);
+        var o = {}, i;
+        for (i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+        if (o.year && o.hour) return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute;
+      }
+    } catch(e){}
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fnoFromStamp(st){
+    var dg = String(st).replace(/[^0-9]/g, '');
+    if (dg.length >= 12) return 'SJ-' + dg.slice(0, 8) + '-' + dg.slice(8, 12);
+    return 'SJ-' + dg;
+  }
+
+  function sheetBuilt(){
+    if (typeof API.build !== 'function' || !API.S) return null;
+    var S = API.S;
+    try {
+      return API.build(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket,
+        API.HS || {gap:null, side:null, fb:null},
+        {dia:S.dia, cdia:S.cdia, qty:S.qty});
+    } catch(e){ return null; }
+  }
+  function partsSig(list){
+    var mp = {};
+    for (var i = 0; i < list.length; i++){
+      var p = list[i];
+      var k = p.name + '|' + Math.round(p.w) + '|' + Math.round(p.h);
+      mp[k] = (mp[k] || 0) + Math.max(0, Math.round(p.qty) || 0);
+    }
+    return mp;
+  }
+  function partsMatch3D(){
+    var d3 = partsFrom3D();
+    if (!d3) return false;
+    var a = partsSig(d3), b = partsSig(CUT.parts), ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) if (b[ka[i]] !== a[ka[i]]) return false;
+    return true;
+  }
+  /* 첫 스크립트의 holeLayout과 같은 기준 — 개념도에 홀 위치를 표시할 때만 사용한다 */
+  function sheetHoles(W, D, T, hc, rEff, hsObj, innerW, sd){
+    var tread1 = Math.max(sd - T, 1);
+    if (hc > 0 && hc > 1){
+      /* 값이 그대로면 아래에서 균등 배치로 계산 */
+    }
+    var diaEff = rEff * 2;
+    var slot = innerW / (hc + 1);
+    var gapEff = (hc > 1) ? Math.max(slot - diaEff, 0) : 0;
+    var sideEff = Math.max(slot - rEff, 0);
+    var fbFront = Math.max((tread1 - diaEff)/2, 0);
+    hsObj = hsObj || {};
+    if (hc > 1 && typeof hsObj.gap === 'number' && !isNaN(hsObj.gap)){
+      var maxGap = Math.max((innerW - hc*diaEff - 4) / (hc - 1), 2);
+      gapEff = clamp(hsObj.gap, 2, maxGap);
+      sideEff = Math.max((innerW - hc*diaEff - (hc - 1)*gapEff) / 2, 2);
+    } else if (hc > 1 && typeof hsObj.side === 'number' && !isNaN(hsObj.side)){
+      var maxSide = Math.max((innerW - hc*diaEff - (hc - 1)*2) / 2, 2);
+      sideEff = clamp(hsObj.side, 2, maxSide);
+      gapEff = Math.max((innerW - 2*sideEff - hc*diaEff) / (hc - 1), 2);
+    }
+    if (typeof hsObj.fb === 'number' && !isNaN(hsObj.fb)){
+      var maxFB = Math.max(tread1 - diaEff - 2, 2);
+      fbFront = clamp(hsObj.fb, 2, maxFB);
+    }
+    return {gap:gapEff, side:sideEff, fbFront:fbFront};
+  }
+
+  function refreshFrom3DIfNeeded(){
+    if (CUT.src !== '3d') return false;
+    if (partsMatch3D()) return false;
+    var fresh = partsFrom3D();
+    if (!fresh) return false;
+    applyList(fresh.map(function(p){ return {name:p.name, w:p.w, h:p.h, qty:p.qty}; }), true, '3d');
+    return true;
+  }
+
+  function buildSheetModel(res){
+    res = res || CUT.last;
+    var S = API.S || {form:'open', w:300, d:200, h:250, t:5, color:'clear', hole:0, holeDia:50, pocket:0, dia:350, cdia:5, qty:4};
+    var built = sheetBuilt();
+    var matched = partsMatch3D();
+    var form = S.form || 'open';
+    if (!FORM_TITLE[form]) form = 'open';
+    var T = Math.round(S.t);
+    var matKey = (form === 'disc' && S.color === 'clear') ? 'black' : S.color;
+    var matLabel = MAT_SHORT[matKey] || MAT_SHORT.clear;
+    var stamp = stampKST();
+    var fno = fnoFromStamp(stamp);
+    var Wd = Math.round(S.w), Dd = Math.round(S.d), Hh = Math.round(S.h);
+    var innerW = Math.max(Wd - 2*T, 1);
+    var wallH = (form === 'box') ? Math.max(Hh - 2*T, T) : Math.max(Hh - T, T);
+    var sd = Dd / 3, sh = Hh / 3;
+    var i;
+
+    /* 부품 표 — CUT.parts 가 기준 */
+    var builtByName = {};
+    if (built && built.parts){
+      for (i = 0; i < built.parts.length; i++) builtByName[built.parts[i].name] = built.parts[i];
+    }
+    var parts = [], pieces = 0, areaSum = 0;
+    for (i = 0; i < CUT.parts.length; i++){
+      var p = CUT.parts[i];
+      var q = clamp(Math.round(p.qty) || 0, 0, 999);
+      var note = '';
+      var bp = matched ? builtByName[p.name] : null;
+      if (bp && bp.note) note = bp.note;
+      if (matched && form === 'disc' && p.name === '원판'){
+        note = '외접 정사각형 재단 → 원형 가공' + (S.cdia > 0 ? ' · 가운데 ' + S.cdia + '파이 관통' : ' · 가운데 구멍 없음');
+      }
+      if (matched && p.name === '계단 측판'){
+        note = '계단 절단(외곽 ' + p.w + '×' + p.h + ', 실면적 2/3)' + (note ? ' · ' + note : '');
+      }
+      parts.push({no:i + 1, name:p.name, w:p.w, h:p.h, qty:q, areaM2:p.w * p.h * q / 1e6, note:note});
+      pieces += q; areaSum += p.w * p.h * q;
+    }
+    var numMap = {};
+    for (i = 0; i < parts.length; i++){
+      numMap[parts[i].name + '|' + parts[i].w + '|' + parts[i].h] = parts[i].no;
+      numMap[parts[i].name + '|' + parts[i].h + '|' + parts[i].w] = parts[i].no;
+    }
+
+    /* 계단 단 치수는 실제 부품(반올림된 재단 치수)에서 가져와 표와 맞춘다 */
+    if (form === 'step' && matched){
+      var pd = null, pf = null;
+      for (i = 0; i < CUT.parts.length; i++){
+        if (CUT.parts[i].name === '단판') pd = CUT.parts[i];
+        if (CUT.parts[i].name === '앞판 (1단)') pf = CUT.parts[i];
+      }
+      if (pd) sd = pd.h;
+      if (pf) sh = pf.h;
+    }
+
+    /* 홀 유효 지름 — buildParts 와 같은 기준 */
+    var holeEff = 0;
+    if (matched && form === 'step' && S.hole > 0){
+      var slotW = innerW / (S.hole + 1);
+      var tread1 = Math.max(sd - T, 1);
+      var rEff = Math.min(S.holeDia / 2, slotW / 2 - Math.max(T, 4), tread1 / 2 - Math.max(T, 4));
+      if (rEff >= 3) holeEff = Math.round(rEff * 2 * 10) / 10;
+    }
+    var treadNote = '';
+    if (matched && form === 'step' && builtByName['단판'] && builtByName['단판'].note) treadNote = builtByName['단판'].note;
+
+    /* 재단 결과 요약 */
+    var nSheets = 0, yPct = 0, wastePct = 0, wasteM2 = 0, placed = 0, totalPcs = pieces;
+    var sheets = [];
+    if (res && !res.error && res.metrics && res.sheets){
+      sheets = res.sheets;
+      nSheets = sheets.length;
+      var sheetArea = CUT.w * CUT.h, totalSheet = nSheets * sheetArea;
+      yPct = totalSheet > 0 ? res.metrics.placedArea / totalSheet * 100 : 0;
+      wastePct = 100 - yPct;
+      wasteM2 = res.metrics.waste / 1e6;
+      placed = res.metrics.count;
+    }
+
+    var formTitle = FORM_TITLE[form];
+    var dimText = form === 'disc'
+      ? (S.dia + '파이 × ' + T + 'T · ' + S.qty + '개')
+      : (Wd + ' × ' + Dd + ' × ' + Hh + ' mm');
+    var matText = T + 'T · ' + matLabel;
+    var sheetText = comm(CUT.w) + '×' + comm(CUT.h) + ' · ' + nSheets + '장';
+    var qtyYieldText = pieces + '장 · 수율 ' + yPct.toFixed(1) + '%';
+    var partsMeta = parts.length + '종 · ' + pieces + '장 · 재단 면적 ' + m2(areaSum) + ' ㎡';
+
+    var capParts = [];
+    if (form === 'disc'){
+      capParts.push('지름 ' + S.dia + '파이 · 두께 ' + T + 'mm · ' + S.qty + '개');
+      capParts.push(S.cdia > 0 ? ('가운데 ' + S.cdia + '파이 관통 구멍') : '가운데 구멍 없음');
+      if (built && built.disc) capParts.push('예상 무게 1개 ' + built.disc.weight1g.toFixed(1) + 'g · 총 ' + built.disc.weightAllg.toFixed(1) + 'g');
+    } else {
+      capParts.push('가로 ' + Wd + ' × 세로 ' + Dd + ' × 높이 ' + Hh + ' mm · 두께 ' + T + 'T · ' + matLabel);
+      if (form === 'step'){
+        capParts.push('3단 계단 · 단 높이 ' + nfmt(sh) + ' · 단 깊이 ' + nfmt(sd) + ' mm');
+        if (S.hole > 0) capParts.push(S.holeDia + '파이 홀 ×' + S.hole + ' (단판 3장)' + (S.pocket ? ' · 오목단차 -' + S.pocket + 'mm' : ''));
+      }
+    }
+    var caption = capParts.join(' · ');
+    if (!matched) caption += ' · ※ 부품 목록이 3D 미리보기 설정과 다릅니다 — 표의 치수는 부품 목록 기준입니다.';
+
+    /* 가공 각도 기준 구분 */
+    var angles = [];
+    angles.push({k:'직각 재단', a:'90°', d:'모든 판재 직선 절단면 — 판면과 수직으로 재단'});
+    angles.push({k:'면취 · 연귀', a:'없음', d:'45° 면취·연귀 없이 90° 맞댐(버트) 접착'});
+    angles.push({k:'절곡', a:'없음', d:'열절곡 없음 — 판재 접착 조립'});
+    if (matched){
+      if (form === 'open') angles.push({k:'벽판 접착', a:'90°', d:'바닥판 위 앞·뒤·좌·우판을 90° 세워 접착 (윗면 오픈)'});
+      else if (form === 'box') angles.push({k:'벽판 · 뚜껑', a:'90°', d:'바닥판 위 4면 + 뚜껑을 90° 접착 (6면 마감)'});
+      else if (form === 'cover') angles.push({k:'측판 접착', a:'90°', d:'바닥판 위 좌·우판 2면을 90° 세워 접착 (앞·뒤 오픈)'});
+      else if (form === 'step'){
+        angles.push({k:'계단 측판', a:'90° 계단', d:'수평·수직 교차 절단 — 단 높이 ' + nfmt(sh) + ' · 단 깊이 ' + nfmt(sd) + ' mm'});
+        if (S.hole > 0){
+          angles.push({k:'관통 홀', a:'90° 수직', d:(holeEff || S.holeDia) + '파이 ×' + S.hole + '개/장 · 단판 3장(총 ' + (S.hole * 3) + '개) — 판면 수직 관통'});
+        }
+        if (S.pocket > 0){
+          angles.push({k:'오목 단차', a:'90° 수직벽', d:'깊이 -' + S.pocket + 'mm · 단판 3장 상부 · 남은 두께 ' + (T - S.pocket) + 'mm'});
+        }
+      } else if (form === 'disc'){
+        angles.push({k:'원형 절단', a:'90° 수직', d:'지름 ' + S.dia + '파이 원형 절단면 (두께 ' + T + 'mm)'});
+        if (S.cdia > 0) angles.push({k:'가운데 구멍', a:'90° 수직', d:S.cdia + '파이 관통 — 원 중심 기준'});
+      }
+    } else {
+      angles.push({k:'수동 부품 목록', a:'90°', d:'3D 미리보기와 별개의 목록 — 치수·수량은 부품 표 기준'});
+    }
+
+    /* 작업 주의 */
+    var notes = [];
+    notes.push('두께 공차: 공칭 ' + T + 'mm — 실제 판재 두께 편차를 확인하고 접착·홈 간섭을 보정하세요.');
+    notes.push('재단 치수는 완성 치수 기준(톱날 여유 미포함) · 원장 가장자리 여유 ' + CUT.margin + 'mm · 톱날 간격 ' + CUT.kerf + 'mm 적용');
+    notes.push('접착: 90° 맞댐(버트) 접착 — 면취·연귀 없음, 접착면 탈지 후 아크릴 전용 접착제 사용');
+    if (matched){
+      if (form === 'open') notes.push('조립 방향: 좌·우판(' + Dd + '×' + wallH + ') 사이에 앞·뒷판(폭 ' + innerW + ')을 끼우고 바닥판 위에 90° 세워 접착');
+      else if (form === 'box') notes.push('조립 방향: 바닥판에 벽판 4면(높이 ' + wallH + ')을 90° 접착하고 뚜껑은 내부 확인 뒤 마지막에 접착');
+      else if (form === 'cover') notes.push('조립 방향: 바닥판 위 좌·우판(높이 ' + wallH + ') 2면을 90° 세워 접착 — 앞·뒤 오픈 유지');
+      else if (form === 'step'){
+        notes.push('조립 방향: 계단 측판 2장 사이에 단판 3장·앞판·세로 연결판 2장을 끼워 접착, 뒷판이 1~3단 뒤를 전체로 막음 (바닥 오픈)');
+        if (S.hole > 0 && treadNote) notes.push('홀 가공: ' + treadNote + ' · 단판 3장 · 판면 수직 90° 관통(두께 ' + T + 'mm)');
+        else if (S.hole > 0) notes.push('홀 가공: ' + (holeEff || S.holeDia) + '파이 ×' + S.hole + '개/장 · 단판 3장 · 판면 수직 90° 관통(두께 ' + T + 'mm)');
+        if (S.pocket > 0) notes.push('오목 단차: -' + S.pocket + 'mm, 단판 3장 상부 — 남은 두께 ' + (T - S.pocket) + 'mm, 관통 주의');
+      } else if (form === 'disc'){
+        notes.push('원판은 외접 정사각형 ' + S.dia + '×' + S.dia + 'mm로 재단한 뒤 원형 가공 — 절단면 수직 90°');
+        notes.push('가운데 구멍: ' + (S.cdia > 0 ? (S.cdia + '파이 관통 — 원 중심 기준') : '없음'));
+        if (built && built.disc) notes.push('예상 무게(비중 1.19): 1개 ' + built.disc.weight1g.toFixed(1) + 'g · 총 ' + built.disc.weightAllg.toFixed(1) + 'g (' + built.disc.weightAll.toFixed(2) + ' kg)');
+      }
+    }
+    if (matKey === 'clear') notes.push('투명 아크릴 — 가공·접착 전 보호필름 상태 확인, 완성 후 제거');
+    else notes.push(matLabel + ' 아크릴 — 절단면·표면 지문과 스크래치 주의');
+    notes.push('발주 전 최종 치수·수량 확인 — 아크릴 비중 1.19 기준 계산');
+
+    var discLine = '';
+    if (form === 'disc' && matched && built && built.disc){
+      var dm = built.disc;
+      discLine = '원판 실면적(구멍 제외) 1개 ' + dm.area1.toFixed(2) + ' cm² · 총 ' + dm.areaAll.toFixed(2) + ' cm² · 예상 무게 1개 ' + dm.weight1g.toFixed(1) + 'g · 총 ' + dm.weightAllg.toFixed(1) + 'g';
+    }
+
+    return {
+      stamp:stamp, fno:fno, form:form, formTitle:formTitle, matched:matched,
+      dims:{ w:Wd, d:Dd, h:Hh, t:T, color:matKey, hole:S.hole, holeDia:S.holeDia, pocket:S.pocket, dia:S.dia, cdia:S.cdia, qty:S.qty,
+             sd:sd, sh:sh, holeEff:holeEff, innerW:innerW, wallH:wallH },
+      dimText:dimText, matText:matText, sheetText:sheetText, qtyYieldText:qtyYieldText,
+      partsMeta:partsMeta, parts:parts, numMap:numMap,
+      totals:{ kinds:parts.length, pieces:pieces, areaM2:areaSum / 1e6 },
+      angles:angles, notes:notes, caption:caption, discLine:discLine,
+      sheetW:CUT.w, sheetH:CUT.h, margin:CUT.margin, kerf:CUT.kerf,
+      nSheets:nSheets, yPct:yPct, wastePct:wastePct, wasteM2:wasteM2, placed:placed, totalPcs:totalPcs,
+      boardLine:'원장 ' + comm(CUT.w) + '×' + comm(CUT.h) + ' · ' + nSheets + '장 · 수율 ' + yPct.toFixed(1) + '% · 자투리 ' + wastePct.toFixed(1) + '% (' + wasteM2.toFixed(2) + ' ㎡) · 톱날 ' + CUT.kerf + 'mm · 여유 ' + CUT.margin + 'mm',
+      sheets:sheets, sheetBytes:null
+    };
+  }
+
+  /* ---------------------------------------------------------------- 화면용 한 장 도면 (DOM) */
+  function sheetHTML(m){
+    var h = [], i;
+    h.push('<section class="drawsheet" id="cutSheet" aria-label="아크릴 재단도 한 장">');
+    h.push('<div class="ds-head">');
+    h.push('<div class="ds-row1"><span class="ds-brand">SEJONG ACRYLIC · 재단도</span>');
+    h.push('<span class="ds-time" id="sheetTime">작성 ' + esc(m.stamp) + '</span></div>');
+    h.push('<div class="ds-row2"><h3 class="ds-title">아크릴 재단도</h3><span class="ds-form">' + esc(m.formTitle) + '</span>');
+    h.push('<span class="ds-fno" id="sheetFno">도면번호 ' + esc(m.fno) + '</span></div>');
+    h.push('<div class="ds-meta">');
+    h.push('<span><i>완성 치수</i><b>' + esc(m.dimText) + '</b></span>');
+    h.push('<span><i>두께 · 색상</i><b>' + esc(m.matText) + '</b></span>');
+    h.push('<span><i>원장</i><b>' + esc(m.sheetText) + '</b></span>');
+    h.push('<span><i>부품 · 수율</i><b>' + esc(m.qtyYieldText) + '</b></span>');
+    h.push('</div></div>');
+    h.push('<div class="ds-block ds-concept">');
+    h.push('<div class="ds-h"><b>01</b><span>완성 형상 개념도</span></div>');
+    h.push('<canvas id="drawConcept" class="ds-cv" role="img" aria-label="완성 형상 개념도 ' + esc(m.formTitle) + '"></canvas>');
+    h.push('<p class="ds-cap">' + esc(m.caption) + '</p>');
+    h.push('</div>');
+    h.push('<div class="ds-block ds-angles">');
+    h.push('<div class="ds-h"><b>02</b><span>가공 각도 기준 구분</span></div>');
+    h.push('<table class="ds-tbl ds-ang"><thead><tr><th>가공</th><th>각도</th><th>적용 기준</th></tr></thead><tbody>');
+    for (i = 0; i < m.angles.length; i++){
+      var a = m.angles[i];
+      h.push('<tr><td class="a-k">' + esc(a.k) + '</td><td class="a-a mono">' + esc(a.a) + '</td><td class="a-d">' + esc(a.d) + '</td></tr>');
+    }
+    h.push('</tbody></table></div>');
+    h.push('<div class="ds-block ds-parts">');
+    h.push('<div class="ds-h"><b>03</b><span>조각별 전개 치수</span><em>' + esc(m.partsMeta) + '</em></div>');
+    h.push('<table class="ds-tbl ds-pt"><thead><tr><th class="c-no">No</th><th class="c-nm">부품명</th><th class="c-dim c-dimh">가로 × 세로<br>(mm)</th><th class="c-qt">수량</th></tr></thead><tbody>');
+    for (i = 0; i < m.parts.length; i++){
+      var p = m.parts[i];
+      h.push('<tr><td class="c-no mono">' + p.no + '</td><td class="c-nm"><b>' + esc(p.name) + '</b>' + (p.note ? '<small>' + esc(p.note) + '</small>' : '') + '</td>' +
+        '<td class="c-dim mono">' + p.w + '×' + p.h + '</td><td class="c-qt mono">×' + p.qty + '</td></tr>');
+    }
+    h.push('</tbody><tfoot><tr><td></td><td>합계</td><td class="c-dim mono">' + m.totals.kinds + '종</td><td class="c-qt mono">×' + m.totals.pieces + '</td></tr></tfoot></table>');
+    h.push('<p class="ds-total">재단 면적 합계 <b>' + m.totals.areaM2.toFixed(2) + ' ㎡</b>' + (m.discLine ? ' · ' + esc(m.discLine) : '') + '</p>');
+    var show = Math.min(m.sheets.length, 4);
+    if (show){
+      h.push('<div class="ds-mini-label">재단 배치 — ' + esc(m.boardLine) + '</div>');
+      h.push('<div class="ds-boards">');
+      for (i = 0; i < show; i++){
+        var shb = m.sheets[i], pa = 0, q2 = 0;
+        for (q2 = 0; q2 < shb.items.length; q2++) pa += shb.items[q2].w * shb.items[q2].h;
+        var yy = (m.sheetW * m.sheetH) ? pa / (m.sheetW * m.sheetH) * 100 : 0;
+        h.push('<div class="ds-board"><div class="ds-bh"><b>' + (i + 1) + '번 원장</b><span>' + shb.items.length + '개 · ' + yy.toFixed(1) + '%</span></div>' +
+          boardSVG(shb, i + 1, m.numMap) + '</div>');
+      }
+      h.push('</div>');
+      if (m.sheets.length > show) h.push('<p class="ds-more">원장 ' + (m.sheets.length - show) + '장 더 — 아래 원장별 상세 배치 참조</p>');
+    }
+    h.push('</div>');
+    h.push('<div class="ds-block ds-notes">');
+    h.push('<div class="ds-h"><b>04</b><span>작업 주의</span></div><ul class="ds-nlist">');
+    for (i = 0; i < m.notes.length; i++) h.push('<li>' + esc(m.notes[i]) + '</li>');
+    h.push('</ul></div>');
+    h.push('<div class="ds-foot"><span>세종아크릴 · 아크릴 3D 미리보기</span><span>치수 계산 기준 유지 · 단위 mm</span><span>' + esc(m.stamp) + '</span></div>');
+    h.push('</section>');
+    return h.join('');
+  }
+
+  /* ---------------------------------------------------------------- 완성 형상 개념도 (화면·출력 공용 캔버스) */
+  function drawConcept(c, bx, by, bw, bh, m){
+    if (!c) return;
+    c.save();
+    c.beginPath(); c.rect(bx, by, bw, bh); c.clip();
+    var k = Math.min(bw, bh);
+    var lw = Math.max(1.1, k * 0.0072);
+    var fs = Math.max(9.2, Math.min(21, k * 0.056));
+    var INK = '#1B2A32', F1 = '#EAF3F5', F2 = '#D8E8EC', F3 = '#F4F9FA', ACC = '#0A7C8C', SUB = '#7C8E99';
+    function poly(pts, fill, stroke, w, dash){
+      c.beginPath();
+      for (var i = 0; i < pts.length; i++){ if (i) c.lineTo(pts[i][0], pts[i][1]); else c.moveTo(pts[i][0], pts[i][1]); }
+      c.closePath();
+      if (fill){ c.fillStyle = fill; c.fill(); }
+      if (stroke){
+        c.save(); c.strokeStyle = stroke; c.lineWidth = w || lw; if (dash) c.setLineDash(dash);
+        c.lineJoin = 'round'; c.stroke(); c.restore();
+      }
+    }
+    function seg(a, b, col, w, dash){
+      c.save(); c.strokeStyle = col || INK; c.lineWidth = w || lw; if (dash) c.setLineDash(dash);
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore();
+    }
+    function label(txt, px, py, size, col, align, weight, vertical){
+      c.save();
+      c.font = (weight || 700) + ' ' + size + 'px ' + DS.sans;
+      c.textAlign = align || 'center'; c.textBaseline = 'middle';
+      c.lineWidth = Math.max(2.2, size * 0.3); c.strokeStyle = '#F7FAFA'; c.lineJoin = 'round';
+      if (vertical){
+        c.translate(px, py); c.rotate(-Math.PI / 2);
+        c.strokeText(txt, 0, 0); c.fillStyle = col || INK; c.fillText(txt, 0, 0);
+      } else {
+        c.strokeText(txt, px, py); c.fillStyle = col || INK; c.fillText(txt, px, py);
+      }
+      c.restore();
+    }
+    function dimH(x1, x2, y, txt){
+      var w = Math.max(1, lw * 0.85), t = fs * 0.5;
+      seg([x1, y], [x2, y], ACC, w);
+      seg([x1, y - t], [x1, y + t], ACC, w);
+      seg([x2, y - t], [x2, y + t], ACC, w);
+      label(txt, (x1 + x2) / 2, y - fs * 0.68, fs, ACC, 'center', 700);
+    }
+    function dimV(x, y1, y2, txt, side){
+      var w = Math.max(1, lw * 0.85), t = fs * 0.5;
+      seg([x, y1], [x, y2], ACC, w);
+      seg([x - t, y1], [x + t, y1], ACC, w);
+      seg([x - t, y2], [x + t, y2], ACC, w);
+      label(txt, x + (side === -1 ? -1 : 1) * fs * 0.85, (y1 + y2) / 2, fs, ACC, 'center', 700, true);
+    }
+
+    var form = m.form, Dm = m.dims || {};
+    if (!Dm.w && form !== 'disc'){ c.restore(); return; }
+
+    if (form === 'disc'){
+      var dia = Dm.dia || 350, Td = Dm.t || 5, cdia = Dm.cdia || 0, qty = Dm.qty || 1;
+      var ryRat = 0.40;
+      var availW = bw - fs * 6.6, availH = bh - fs * 0.8;
+      var extra = fs * (3.5 + (cdia > 0 ? 1.5 : 0));
+      var rx = Math.min(availW / 2, Math.max(10, (availH - extra) / (2 * ryRat + 0.22)));
+      if (!(rx > 8)) rx = Math.min(bw, bh) * 0.22;
+      rx = Math.max(8, rx);
+      var ry = rx * ryRat;
+      var thick = clamp(rx * 0.11, fs * 0.5, rx * 0.2);
+      if (2 * ry + thick + extra > availH){
+        var sc2 = (availH - extra) / Math.max(2 * ry + thick, 1);
+        if (sc2 > 0.25){ rx *= sc2; ry = rx * ryRat; thick = clamp(rx * 0.11, fs * 0.5, rx * 0.2); }
+      }
+      var cx = bx + Math.max(fs * 0.5, (bw - fs * 4.2 - 2 * rx) / 2) + rx;
+      var cy = by + Math.max(fs * 1.6, (bh - (2 * ry + thick + extra)) / 2) + ry + fs * 1.35;
+      // lower ellipse + side
+      c.save();
+      c.fillStyle = F2; c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round';
+      c.beginPath(); c.ellipse(cx, cy + thick, rx, ry, 0, 0, Math.PI * 2); c.fill();
+      c.fillRect(cx - rx, cy, rx * 2, thick);
+      c.beginPath(); c.ellipse(cx, cy + thick, rx, ry, 0, 0, Math.PI); c.stroke();
+      c.beginPath(); c.moveTo(cx - rx, cy); c.lineTo(cx - rx, cy + thick); c.moveTo(cx + rx, cy); c.lineTo(cx + rx, cy + thick); c.stroke();
+      // top face
+      c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      c.fillStyle = F3; c.fill(); c.stroke();
+      // centre hole
+      if (cdia > 0 && dia > 0){
+        var hrx = rx * Math.min(cdia / dia, 0.9), hry = hrx * ryRat;
+        c.save(); c.strokeStyle = ACC; c.lineWidth = Math.max(1.1, lw * 0.9); c.setLineDash([Math.max(2, lw * 2.2), Math.max(2, lw * 1.6)]);
+        c.beginPath(); c.ellipse(cx, cy, hrx, hry, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+        c.save(); c.strokeStyle = SUB; c.lineWidth = Math.max(1, lw * 0.6);
+        c.beginPath(); c.moveTo(cx - hrx * 0.45, cy); c.lineTo(cx + hrx * 0.45, cy); c.moveTo(cx, cy - hry * 0.45); c.lineTo(cx, cy + hry * 0.45); c.stroke(); c.restore();
+      }
+      c.restore();
+      // dims (화면 밖으로 나가지 않게 위 디스크 아래에 차례로)
+      var dimY = cy + thick + ry + fs * 1.25;
+      dimH(cx - rx, cx + rx, dimY, '지름 ' + dia + '파이');
+      if (cdia > 0) label('가운데 ' + cdia + '파이 관통', cx, dimY + fs * 1.45, fs * 0.9, ACC, 'center', 700);
+      seg([cx + rx, cy + thick * 0.5], [cx + rx + fs * 0.55, cy + thick * 0.5 - fs * 0.1], ACC, Math.max(1, lw * 0.85));
+      label('두께 ' + Td + 'mm', cx + rx + fs * 0.72, cy + thick * 0.5 - fs * 0.55, fs * 0.92, ACC, 'left', 700);
+      label('×' + qty + '개', cx - rx + fs * 0.15, cy - ry - fs * 0.78, fs * 0.92, INK, 'left', 700);
+      c.restore();
+      return;
+    }
+
+    var W = Dm.w, Dd = Dm.d, Hh = Dm.h, Tt = Dm.t || 5;
+    var ddx = 0.52, ddy = 0.36;
+    var padL = fs * 2.5, padR = fs * 2.1, padT = fs * 1.5, padB = fs * 2.3;
+    var spanW = W + Dd * ddx, spanH = Hh + Dd * ddy;
+    var s = Math.min((bw - padL - padR) / spanW, (bh - padT - padB) / spanH);
+    if (!(s > 0)) s = 1;
+    var ox = bx + padL + ((bw - padL - padR) - spanW * s) / 2;
+    var oy = by + bh - padB - ((bh - padT - padB) - spanH * s) / 2;
+    function P(x, y, z){ var zz = Dd - z; return [ox + (x + zz * ddx) * s, oy - (y + zz * ddy) * s]; }
+
+    /* 치수선은 형상 면을 다 그린 뒤에 얹는다: 가로(아래) · 높이(왼쪽) · 세로(오른쪽 아래 대각) */
+    function drawDims(){
+      var pTL = P(0, Hh, Dd), pBL = P(0, 0, Dd), pBR = P(W, 0, Dd), pB0 = P(W, 0, 0);
+      dimH(pBL[0], pBR[0], pBL[1] + fs * 1.55, '가로 ' + W);
+      dimV(pTL[0] - fs * 1.2, pTL[1], pBL[1], '높이 ' + Hh, -1);
+      var ux = pB0[0] - pBR[0], uy = pB0[1] - pBR[1], ul = Math.sqrt(ux*ux + uy*uy) || 1;
+      ux /= ul; uy /= ul;
+      var nx = -uy, ny = ux;   /* 오른쪽·아래 바깥쪽 법선 */
+      if (nx < 0){ nx = -nx; ny = -ny; }
+      var off = fs * 1.15, tk = fs * 0.45;
+      var a = [pBR[0] + nx * off, pBR[1] + ny * off], b = [pB0[0] + nx * off, pB0[1] + ny * off];
+      seg(a, b, ACC, Math.max(1, lw * 0.85));
+      seg([a[0] - nx * tk - ux * tk, a[1] - ny * tk - uy * tk], [a[0] + nx * tk + ux * tk, a[1] + ny * tk + uy * tk], ACC, Math.max(1, lw * 0.85));
+      seg([b[0] - nx * tk + ux * tk, b[1] - ny * tk + uy * tk], [b[0] + nx * tk - ux * tk, b[1] + ny * tk - uy * tk], ACC, Math.max(1, lw * 0.85));
+      var mx = (a[0] + b[0]) / 2 + nx * fs * 0.95, my = (a[1] + b[1]) / 2 + ny * fs * 0.95;
+      var ang = Math.atan2(uy, ux);
+      c.save(); c.translate(mx, my); c.rotate(ang);
+      c.font = '700 ' + fs + 'px ' + DS.sans; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = Math.max(2.2, fs * 0.3); c.strokeStyle = '#F7FAFA'; c.lineJoin = 'round';
+      c.strokeText('세로 ' + Dd, 0, 0); c.fillStyle = ACC; c.fillText('세로 ' + Dd, 0, 0);
+      c.restore();
+    }
+
+    if (form === 'open' || form === 'box'){
+      poly([P(W, 0, 0), P(W, 0, Dd), P(W, Hh, Dd), P(W, Hh, 0)], F2, INK, lw);
+      poly([P(0, 0, Dd), P(W, 0, Dd), P(W, Hh, Dd), P(0, Hh, Dd)], F1, INK, lw);
+      poly([P(0, Hh, 0), P(W, Hh, 0), P(W, Hh, Dd), P(0, Hh, Dd)], form === 'box' ? F3 : '#FFFFFF', INK, lw);
+      if (form === 'box'){
+        seg(P(0, Hh - Tt, Dd), P(W, Hh - Tt, Dd), INK, lw * 0.9);
+        seg(P(W, Hh - Tt, Dd), P(W, Hh - Tt, 0), INK, lw * 0.9);
+        var tc = P(W / 2, Hh, Dd / 2);
+        label('뚜껑 ' + Tt + 'T', tc[0], tc[1], fs * 0.9, INK, 'center', 700);
+      } else {
+        poly([P(Tt, Hh, Tt), P(W - Tt, Hh, Tt), P(W - Tt, Hh, Dd - Tt), P(Tt, Hh, Dd - Tt)],
+             '#D7E7EB', ACC, Math.max(1, lw * 0.8), [Math.max(2, lw * 2.4), Math.max(2, lw * 1.8)]);
+        var oc = P(W / 2, Hh, Dd / 2);
+        label('윗면 오픈', oc[0], oc[1], fs * 0.92, ACC, 'center', 700);
+      }
+    } else if (form === 'cover'){
+      poly([P(Tt, Tt, 0), P(Tt, Tt, Dd), P(Tt, Hh, Dd), P(Tt, Hh, 0)], F2, INK, lw * 0.85);
+      poly([P(Tt, Tt, 0), P(W - Tt, Tt, 0), P(W - Tt, Tt, Dd), P(Tt, Tt, Dd)], F3, INK, lw * 0.85);
+      poly([P(W, 0, 0), P(W, 0, Dd), P(W, Hh, Dd), P(W, Hh, 0)], F2, INK, lw);
+      poly([P(0, 0, Dd), P(W, 0, Dd), P(W, Tt, Dd), P(0, Tt, Dd)], F1, INK, lw);
+      poly([P(0, Tt, Dd), P(Tt, Tt, Dd), P(Tt, Hh, Dd), P(0, Hh, Dd)], F1, INK, lw);
+      poly([P(W - Tt, Hh, 0), P(W, Hh, 0), P(W, Hh, Dd), P(W - Tt, Hh, Dd)], F3, INK, lw * 0.85);
+      poly([P(0, Hh, 0), P(Tt, Hh, 0), P(Tt, Hh, Dd), P(0, Hh, Dd)], F3, INK, lw * 0.85);
+      var cc = P(W / 2, Hh * 0.55, Dd * 0.5);
+      label('앞·뒤 오픈', cc[0], cc[1], fs * 0.92, ACC, 'center', 700);
+    } else if (form === 'step'){
+      var sdd = Dm.sd || Dd / 3, shh = Dm.sh || Hh / 3;
+      var prof = [[Dd, 0], [0, 0], [0, Hh], [sdd, Hh], [sdd, Hh - shh], [2 * sdd, Hh - shh], [2 * sdd, Hh - 2 * shh], [Dd, Hh - 2 * shh]];
+      var ptsR = [];
+      for (var pi = 0; pi < prof.length; pi++) ptsR.push(P(W, prof[pi][1], prof[pi][0]));
+      poly(ptsR, F2, INK, lw);
+      poly([P(0, Hh, 0), P(W, Hh, 0), P(W, Hh, sdd), P(0, Hh, sdd)], F3, INK, lw * 0.9);
+      poly([P(0, Hh - shh, sdd), P(W, Hh - shh, sdd), P(W, Hh, sdd), P(0, Hh, sdd)], F1, INK, lw * 0.9);
+      poly([P(0, 2 * shh, sdd), P(W, 2 * shh, sdd), P(W, 2 * shh, 2 * sdd), P(0, 2 * shh, 2 * sdd)], F3, INK, lw * 0.9);
+      poly([P(0, shh, 2 * sdd), P(W, shh, 2 * sdd), P(W, 2 * shh, 2 * sdd), P(0, 2 * shh, 2 * sdd)], F1, INK, lw * 0.9);
+      poly([P(0, shh, 2 * sdd), P(W, shh, 2 * sdd), P(W, shh, Dd), P(0, shh, Dd)], F3, INK, lw * 0.9);
+      poly([P(0, 0, Dd), P(W, 0, Dd), P(W, shh, Dd), P(0, shh, Dd)], F1, INK, lw);
+      // holes on each tread
+      var hc = Dm.hole || 0, hEff = Dm.holeEff || 0;
+      if (hc > 0 && hEff > 0){
+        var rE = hEff / 2;
+        var hl = sheetHoles(W, Dd, Tt, hc, rE, API.HS || {}, Dm.innerW || Math.max(W - 2 * Tt, 1), sdd);
+        var trs = [{ y:shh, z1:Dd - Tt }, { y:2 * shh, z1:2 * sdd }, { y:Hh, z1:sdd }];
+        for (var ti = 0; ti < trs.length; ti++){
+          var zh = trs[ti].z1 - hl.fbFront - rE;
+          var xs0 = -(Dm.innerW || (W - 2 * Tt)) / 2 + hl.side + rE;
+          for (var hi = 0; hi < hc; hi++){
+            var xw = W / 2 + xs0 + hi * (2 * rE + hl.gap);
+            var epts = [];
+            for (var th = 0; th < 20; th++){
+              var an = th / 20 * Math.PI * 2;
+              epts.push(P(xw + rE * Math.cos(an), trs[ti].y, zh + rE * Math.sin(an)));
+            }
+            poly(epts, '#FFFFFF', ACC, Math.max(1, lw * 0.8));
+          }
+        }
+      }
+      var l1 = P(W / 2, shh, (2 * sdd + Dd) / 2), l2 = P(W / 2, 2 * shh, 1.5 * sdd), l3 = P(W / 2, Hh, 0.5 * sdd);
+      label('1단', l1[0], l1[1], fs * 0.86, INK, 'center', 700);
+      label('2단', l2[0], l2[1], fs * 0.86, INK, 'center', 700);
+      label('3단', l3[0], l3[1], fs * 0.86, INK, 'center', 700);
+    }
+    drawDims();
+    c.restore();
+  }
+
+  function redrawSheetThumb(){
+    var cv = $('drawConcept');
+    if (!cv || typeof cv.getContext !== 'function') return;
+    var ctx2 = null;
+    try { ctx2 = cv.getContext('2d'); } catch(e){ ctx2 = null; }
+    if (!ctx2) return;
+    var m = CUT.sheetModel; if (!m) return;
+    var host = cv.parentElement;
+    var cw = cv.clientWidth || (host && host.clientWidth ? host.clientWidth - 24 : 0) || 320;
+    var ch = Math.max(150, Math.min(250, Math.round(cw * 0.60)));
+    var dpr = 1;
+    try { dpr = Math.min(Math.max((window && window.devicePixelRatio) || 1, 1), 3); } catch(e){ dpr = 1; }
+    cv.width = Math.max(1, Math.round(cw * dpr));
+    cv.height = Math.max(1, Math.round(ch * dpr));
+    cv.style.height = ch + 'px';
+    if (ctx2.setTransform) ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawConcept(ctx2, 0, 0, cw, ch, m);
+  }
+
+  /* ---------------------------------------------------------------- 도면 출력(PNG) — 한 장 A4 캔버스 */
+  function dsFont(c, px, weight, mono){ c.font = (weight || 500) + ' ' + px + 'px ' + (mono ? DS.mono : DS.sans); }
+  function dsRoundPath(c, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r);
+    c.lineTo(x + w, y + h - r); c.arcTo(x + w, y + h, x + w - r, y + h, r);
+    c.lineTo(x + r, y + h); c.arcTo(x, y + h, x, y + h - r, r);
+    c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r);
+    c.closePath();
+  }
+  function dsHline(c, x1, x2, y, col, w){
+    c.save(); c.strokeStyle = col; c.lineWidth = w || 1;
+    c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); c.restore();
+  }
+  function dsWrap(c, text, maxW){
+    var s = String(text == null ? '' : text), out = [], cur = '';
+    for (var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      if (ch === '\n'){ out.push(cur); cur = ''; continue; }
+      var test = cur + ch;
+      if (cur && c.measureText(test).width > maxW){
+        var sp = cur.lastIndexOf(' ');
+        if (sp > 0 && ch !== ' '){ out.push(cur.slice(0, sp)); cur = cur.slice(sp + 1) + ch; }
+        else { out.push(cur); cur = (ch === ' ') ? '' : ch; }
+      } else cur = test;
+    }
+    if (cur || !out.length) out.push(cur);
+    return out;
+  }
+  function dsFit(c, text, maxW, px, weight, mono){
+    var size = px;
+    while (size > 12){ dsFont(c, size, weight, mono); if (c.measureText(text).width <= maxW) break; size--; }
+    dsFont(c, size, weight, mono);
+    if (c.measureText(text).width <= maxW) return text;
+    var t = String(text);
+    while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+  function dsSecTitle(c, x, y, no, title){
+    dsFont(c, 21, 800, true); c.fillStyle = DS.acc; c.textAlign = 'left';
+    c.fillText(no, x, y + 20);
+    dsFont(c, 23, 800); c.fillStyle = DS.ink;
+    c.fillText(title, x + 42, y + 20);
+  }
+
+  function paintSheet(c, m){
+    var W = 1240, M = 52, CW = W - 2 * M, x0 = M, xr = W - M, i;
+    c.save();
+    c.textBaseline = 'alphabetic';
+    c.lineJoin = 'round';
+    var y = 46;
+    /* ---- 헤더: 작성 날짜·시간 */
+    dsFont(c, 20, 700); c.fillStyle = DS.acc; c.textAlign = 'left';
+    c.fillText('SEJONG ACRYLIC  ·  재단도 CUT SHEET', x0, y + 14);
+    dsFont(c, 23, 700, true); c.fillStyle = DS.ink; c.textAlign = 'right';
+    c.fillText('작성  ' + m.stamp, xr, y + 14);
+    c.textAlign = 'left';
+    y += 32;
+    dsFont(c, 50, 800); c.fillStyle = DS.ink;
+    c.fillText('아크릴 재단도', x0, y + 50);
+    var tw = c.measureText('아크릴 재단도').width;
+    dsFont(c, 23, 700); c.fillStyle = DS.acc;
+    c.fillText(dsFit(c, m.formTitle, CW - tw - 300, 23, 700, false), x0 + tw + 22, y + 48);
+    dsFont(c, 19, 600, true); c.fillStyle = DS.ink2; c.textAlign = 'right';
+    c.fillText('도면번호  ' + m.fno, xr, y + 46);
+    c.textAlign = 'left';
+    y += 70;
+    /* ---- 메타 바 */
+    var barH = 70;
+    dsRoundPath(c, x0, y, CW, barH, 12); c.fillStyle = '#F1F5F7'; c.fill();
+    var cells = [
+      ['형상', m.formTitle],
+      ['완성 치수', m.dimText],
+      ['두께 · 색상', m.matText],
+      ['원장', m.sheetText],
+      ['부품 · 수율', m.qtyYieldText]
+    ];
+    var fr = [0.245, 0.225, 0.165, 0.205, 0.16];
+    var cx = x0;
+    for (i = 0; i < cells.length; i++){
+      var cwCell = CW * fr[i];
+      dsFont(c, 15, 500); c.fillStyle = DS.ink3;
+      c.fillText(cells[i][0], cx + 16, y + 26);
+      dsFont(c, 21, 700); c.fillStyle = DS.ink;
+      c.fillText(dsFit(c, cells[i][1], cwCell - 24, 21, 700, false), cx + 16, y + 53);
+      cx += cwCell;
+    }
+    y += barH + 22;
+    dsHline(c, x0, xr, y, DS.line, 1.5);
+    y += 20;
+    /* ---- 01 개념도 + 02 가공 각도 (좌우 2단) */
+    var sy = y;
+    var leftW = Math.round(CW * 0.56), gapX = 32, rightW = CW - leftW - gapX, rx0 = x0 + leftW + gapX;
+    dsSecTitle(c, x0, sy, '01', '완성 형상 개념도');
+    y = sy + 38;
+    var ch = 300;
+    drawConcept(c, x0, y, leftW, ch, m);
+    y += ch + 14;
+    dsFont(c, 17, 500); c.fillStyle = DS.ink2;
+    var capLines = dsWrap(c, m.caption, leftW);
+    for (i = 0; i < capLines.length; i++){ c.fillText(capLines[i], x0, y + 17); y += 24; }
+    var leftEnd = y;
+
+    dsSecTitle(c, rx0, sy, '02', '가공 각도 기준 구분');
+    var ry = sy + 50;
+    for (i = 0; i < m.angles.length; i++){
+      var a = m.angles[i];
+      dsFont(c, 19, 700); c.fillStyle = DS.ink; c.textAlign = 'left';
+      c.fillText(dsFit(c, a.k, rightW * 0.62, 19, 700, false), rx0, ry + 16);
+      dsFont(c, 18, 700, true); c.fillStyle = DS.acc; c.textAlign = 'right';
+      c.fillText(a.a, rx0 + rightW, ry + 16);
+      c.textAlign = 'left';
+      dsFont(c, 16, 500); c.fillStyle = DS.ink2;
+      var al = dsWrap(c, a.d, rightW);
+      var ly = ry + 41;
+      for (var l = 0; l < al.length; l++){ c.fillText(al[l], rx0, ly); ly += 21; }
+      ry = ly + 2;
+      if (i < m.angles.length - 1){ dsHline(c, rx0, rx0 + rightW, ry - 5, DS.line2, 1); ry += 9; }
+    }
+    var rightEnd = ry;
+    y = Math.max(leftEnd, rightEnd) + 10;
+    dsHline(c, x0, xr, y, DS.line, 1.5);
+    y += 24;
+
+    /* ---- 03 조각별 전개 치수 */
+    dsSecTitle(c, x0, y, '03', '조각별 전개 치수');
+    dsFont(c, 16, 600, true); c.fillStyle = DS.ink3; c.textAlign = 'right';
+    c.fillText(m.partsMeta, xr, y + 20); c.textAlign = 'left';
+    y += 40;
+    var cNo = x0, cNm = x0 + 58, cDim = x0 + 430, cQt = x0 + 640, cAr = x0 + 760, cBt = x0 + 905, cEnd = xr;
+    var headH = 40;
+    dsRoundPath(c, x0, y, CW, headH, 8); c.fillStyle = '#EDF2F4'; c.fill();
+    dsFont(c, 16, 700); c.fillStyle = DS.ink2;
+    c.textAlign = 'left'; c.fillText('No', cNo + 14, y + 26);
+    c.fillText('부품명', cNm, y + 26);
+    c.fillText('가로 × 세로 (mm)', cDim, y + 26);
+    c.textAlign = 'center'; c.fillText('수량', cQt + 34, y + 26);
+    c.textAlign = 'right'; c.fillText('면적 (㎡)', cAr + 110, y + 26);
+    c.textAlign = 'left'; c.fillText('비고', cBt, y + 26);
+    y += headH;
+    for (i = 0; i < m.parts.length; i++){
+      var pt = m.parts[i];
+      dsFont(c, 21, 700);
+      var nLines = dsWrap(c, pt.name, cDim - cNm - 18);
+      var bLines = [];
+      if (pt.note){ dsFont(c, 16, 500); bLines = dsWrap(c, pt.note, cEnd - cBt); }
+      var rowH = Math.max(50, 16 + nLines.length * 26 + 10, 14 + bLines.length * 21 + 10);
+      dsHline(c, x0, xr, y + rowH, DS.line2, 1);
+      dsFont(c, 20, 600, true); c.fillStyle = DS.ink3; c.fillText(String(pt.no), cNo + 14, y + 31);
+      dsFont(c, 21, 700); c.fillStyle = DS.ink;
+      var ny = y + 31;
+      for (var n1 = 0; n1 < nLines.length; n1++){ c.fillText(nLines[n1], cNm, ny); ny += 26; }
+      dsFont(c, 21, 600, true); c.fillStyle = DS.ink;
+      c.fillText(pt.w + ' × ' + pt.h, cDim, y + 31);
+      c.textAlign = 'center'; c.fillText('×' + pt.qty, cQt + 34, y + 31);
+      c.textAlign = 'right'; c.fillText(pt.areaM2.toFixed(2), cAr + 110, y + 31);
+      c.textAlign = 'left';
+      if (bLines.length){
+        dsFont(c, 16, 500); c.fillStyle = DS.ink2;
+        var by = y + 30;
+        for (var n2 = 0; n2 < bLines.length; n2++){ c.fillText(bLines[n2], cBt, by); by += 21; }
+      }
+      y += rowH;
+    }
+    dsHline(c, x0, xr, y, DS.line, 1.5); y += 4;
+    dsFont(c, 20, 700); c.fillStyle = DS.ink;
+    c.fillText('합계', cNm, y + 28);
+    c.textAlign = 'center'; c.fillText('×' + m.totals.pieces, cQt + 34, y + 28);
+    c.textAlign = 'right'; c.fillText(m.totals.areaM2.toFixed(2), cAr + 110, y + 28);
+    c.textAlign = 'left';
+    y += 46;
+    if (m.discLine){
+      dsFont(c, 17, 600); c.fillStyle = DS.mark;
+      c.fillText(dsFit(c, m.discLine, CW, 17, 600, false), x0, y + 16); y += 30;
+    }
+    /* ---- 재단 배치 썸네일 */
+    y += 6;
+    dsFont(c, 18, 700); c.fillStyle = DS.ink;
+    c.fillText(dsFit(c, '재단 배치  ·  ' + m.boardLine, CW, 18, 700, false), x0, y + 18); y += 32;
+    if (m.sheets && m.sheets.length){
+      var show = Math.min(m.sheets.length, 4), gapB = 18, bh2 = 292;
+      var cw2 = Math.min(Math.floor((CW - gapB * (show - 1)) / show), show === 1 ? CW : 420);
+      var pad = 12, lblH = 30;
+      var sheetW = m.sheetW, sheetH = m.sheetH, mg = m.margin;
+      for (var si = 0; si < show; si++){
+        var sh = m.sheets[si];
+        var gx = x0 + si * (cw2 + gapB), gy = y;
+        var useW = show === 1 ? Math.min(cw2, 430) : cw2;
+        dsRoundPath(c, gx, gy, useW, bh2, 10); c.fillStyle = '#FAFCFC'; c.fill(); c.strokeStyle = DS.line2; c.lineWidth = 1.5; c.stroke();
+        var scl = Math.min((useW - pad * 2) / sheetW, (bh2 - pad * 2 - lblH) / sheetH);
+        var bw2 = sheetW * scl, bh3 = sheetH * scl;
+        var bxs = gx + pad + (useW - pad * 2 - bw2) / 2, bys = gy + pad + (bh2 - pad * 2 - lblH - bh3) / 2;
+        c.fillStyle = '#FFFFFF'; c.fillRect(bxs, bys, bw2, bh3);
+        c.strokeStyle = DS.line; c.lineWidth = 1.2; c.strokeRect(bxs, bys, bw2, bh3);
+        if (mg > 0){
+          c.save(); c.setLineDash([4, 3]); c.strokeStyle = '#CCD6DB'; c.lineWidth = 1;
+          c.strokeRect(bxs + mg * scl, bys + mg * scl, (sheetW - 2 * mg) * scl, (sheetH - 2 * mg) * scl); c.restore();
+        }
+        var pa2 = 0, k2, it;
+        for (k2 = 0; k2 < sh.items.length; k2++) pa2 += sh.items[k2].w * sh.items[k2].h;
+        for (k2 = 0; k2 < sh.items.length; k2++){
+          it = sh.items[k2];
+          var px1 = bxs + (it.x + mg) * scl, py1 = bys + (it.y + mg) * scl, pw1 = it.w * scl, ph1 = it.h * scl;
+          c.fillStyle = 'rgba(10,124,140,.14)'; c.fillRect(px1, py1, pw1, ph1);
+          c.strokeStyle = DS.acc; c.lineWidth = 1.1; c.strokeRect(px1, py1, pw1, ph1);
+          var pn = (m.numMap && (m.numMap[it.name + '|' + it.w + '|' + it.h] || m.numMap[it.name + '|' + it.h + '|' + it.w])) || (k2 + 1);
+          if (pw1 > 15 && ph1 > 13){
+            dsFont(c, 12, 700, true); c.fillStyle = DS.acc; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(String(pn), px1 + pw1 / 2, py1 + ph1 / 2);
+            c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+          }
+        }
+        var yv = (sheetW * sheetH) ? pa2 / (sheetW * sheetH) * 100 : 0;
+        dsFont(c, 15, 700); c.fillStyle = DS.ink;
+        c.fillText((si + 1) + '번 원장 · ' + sh.items.length + '개 · ' + yv.toFixed(1) + '%', gx + pad, gy + bh2 - 9);
+        if (useW > 380){
+          /* 한 장일 때 오른쪽에 자투리 정보 */
+          var tx = gx + useW + 26, ty2 = gy + 32;
+          dsFont(c, 17, 700); c.fillStyle = DS.ink;
+          c.fillText((si + 1) + '번 원장  ' + comm(sheetW) + '×' + comm(sheetH) + ' mm', tx, ty2);
+          ty2 += 30;
+          dsFont(c, 16, 500); c.fillStyle = DS.ink2;
+          c.fillText('배치 ' + sh.items.length + '개 · 수율 ' + yv.toFixed(1) + '% · 자투리 ' + (100 - yv).toFixed(1) + '%', tx, ty2);
+          ty2 += 34;
+          var oc = usefulOffcuts(sh.off || [], sheetW, sheetH);
+          dsFont(c, 16, 700); c.fillStyle = DS.mark;
+          c.fillText('쓸 만한 자투리', tx, ty2); ty2 += 26;
+          dsFont(c, 16, 500); c.fillStyle = DS.ink2;
+          if (oc.length){
+            var line = '';
+            for (k2 = 0; k2 < oc.length; k2++){
+              var piece = comm(oc[k2].w) + '×' + comm(oc[k2].h);
+              if (line && c.measureText(line + ' · ' + piece).width > CW - (tx - x0) - 10){ c.fillText(line, tx, ty2); ty2 += 24; line = piece; }
+              else line = line ? (line + ' · ' + piece) : piece;
+            }
+            if (line){ c.fillText(line, tx, ty2); ty2 += 24; }
+          } else c.fillText('없음', tx, ty2);
+        }
+      }
+      y += bh2 + 6;
+      if (m.sheets.length > show){
+        dsFont(c, 15, 500); c.fillStyle = DS.ink3;
+        c.fillText('외 ' + (m.sheets.length - show) + '장 — 화면의 원장별 상세 배치 참조', x0, y + 16); y += 26;
+      }
+    }
+    /* ---- 04 작업 주의 */
+    y += 14;
+    dsHline(c, x0, xr, y, DS.line, 1.5);
+    y += 26;
+    dsSecTitle(c, x0, y, '04', '작업 주의');
+    y += 46;
+    dsFont(c, 19, 500);
+    for (i = 0; i < m.notes.length; i++){
+      dsFont(c, 19, 500);
+      var nl = dsWrap(c, m.notes[i], CW - 26);
+      c.fillStyle = DS.acc;
+      c.beginPath(); c.arc(x0 + 8, y + 9, 4.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = DS.ink;
+      for (var n3 = 0; n3 < nl.length; n3++){
+        c.fillText(nl[n3], x0 + 26, y + 16);
+        y += 28;
+      }
+      y += 6;
+    }
+    /* ---- 꼬리말 */
+    y += 8;
+    dsHline(c, x0, xr, y, DS.line, 1.5);
+    y += 28;
+    dsFont(c, 15, 500); c.fillStyle = DS.ink3; c.textAlign = 'left';
+    c.fillText('세종아크릴 · 아크릴 3D 미리보기 — 재단도', x0, y);
+    c.textAlign = 'center';
+    c.fillText('치수 계산 기준 유지 · 단위 mm · 도면번호 ' + m.fno, W / 2, y);
+    c.textAlign = 'right';
+    c.fillText(m.stamp + ' · 1/1', xr, y);
+    c.textAlign = 'left';
+    y += 18;
+    c.restore();
+    return y;
+  }
+
+  function renderExportCanvas(m){
+    if (!m || typeof document === 'undefined' || !document.createElement) return null;
+    var W = 1240, SCALE = 2;
+    var probe = document.createElement('canvas');
+    probe.width = W; probe.height = 40;
+    var pc = null;
+    try { pc = probe.getContext('2d'); } catch(e){ pc = null; }
+    if (!pc) return null;
+    var h = paintSheet(pc, m);
+    var H = Math.max(1754, Math.ceil(h + 24));
+    var cv = document.createElement('canvas');
+    cv.width = W * SCALE; cv.height = H * SCALE;
+    var c = null;
+    try { c = cv.getContext('2d'); } catch(e){ c = null; }
+    if (!c) return null;
+    c.scale(SCALE, SCALE);
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H);
+    paintSheet(c, m);
+    return cv;
+  }
+
+  function saveSheetPNG(){
+    var res = CUT.last;
+    if (!res || res.error || !res.metrics){ toast('먼저 최적화를 실행해 주세요'); return; }
+    var m = buildSheetModel(res);
+    CUT.sheetModel = m;
+    var cv = renderExportCanvas(m);
+    if (!cv){ toast('이 화면에서는 도면 저장을 지원하지 않아요'); return; }
+    var tag = m.form === 'disc' ? (m.dims.dia + '파이') : (m.dims.w + 'x' + m.dims.d + 'x' + m.dims.h);
+    var name = '세종아크릴_재단도_' + tag + '_' + m.fno.slice(3) + '.png';
+    try {
+      var url = cv.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try { document.body.removeChild(a); } catch(e){} }, 4000);
+      toast('재단도 PNG를 저장했습니다');
+    } catch(e){
+      toast('이 화면에서는 도면 저장을 지원하지 않아요');
     }
   }
 
@@ -3838,8 +4787,10 @@
         setTimeout(function(){ API.fit(); if (typeof API.request === 'function') API.request(); }, 30);
       }
     } else {
+      refreshFrom3DIfNeeded();
       if (CUT.last) syncCutDock(CUT.last && !CUT.last.error ? CUT.last : null);
       else setTimeout(function(){ runCut(false); }, 30);
+      setTimeout(redrawSheetThumb, 30);
     }
   }
 
@@ -3870,12 +4821,36 @@
   setTab(savedTab === 'cut' ? 'cut' : 'preview');
   if (CUT.tab === 'cut') setTimeout(function(){ runCut(false); }, 60);
 
+  /* 작성 시각 표시는 화면을 열어 둔 동안에도 현재 시각으로 이어서 보여 준다 */
+  if (typeof setInterval === 'function'){
+    setInterval(function(){
+      if (CUT.tab !== 'cut' || !CUT.sheetModel) return;
+      var st = stampKST();
+      if (CUT.sheetModel.stamp === st) return;
+      CUT.sheetModel.stamp = st; CUT.sheetModel.fno = fnoFromStamp(st);
+      var tEl = $('sheetTime'), fEl = $('sheetFno');
+      if (tEl) tEl.textContent = '작성 ' + st;
+      if (fEl) fEl.textContent = '도면번호 ' + CUT.sheetModel.fno;
+      var ft = null;
+      try { ft = document.querySelector('.drawsheet .ds-foot span:last-child'); } catch(e){}
+      if (ft) ft.textContent = st;
+    }, 20000);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener){
+    window.addEventListener('resize', function(){
+      if (CUT.tab === 'cut' && typeof requestAnimationFrame === 'function') requestAnimationFrame(redrawSheetThumb);
+    });
+  }
+
   /* test hook */
   window.__cut = {
     CUT:CUT, SK:SK, expand:expand, runEngine:runEngine, metrics:metrics, optimize:optimize,
     plan:plan, renderResult:renderResult, renderRows:renderRows, boardSVG:boardSVG, sheetBlock:sheetBlock,
     resultText:resultText, csvText:csvText, parsePaste:parsePaste, partsFrom3D:partsFrom3D,
-    applyList:applyList, runCut:runCut, setTab:setTab, syncCutUI:syncCutUI, comm:comm, m2:m2
+    applyList:applyList, runCut:runCut, setTab:setTab, syncCutUI:syncCutUI, comm:comm, m2:m2,
+    buildSheetModel:buildSheetModel, sheetHTML:sheetHTML, paintSheet:paintSheet, drawConcept:drawConcept,
+    renderExportCanvas:renderExportCanvas, redrawSheetThumb:redrawSheetThumb, saveSheetPNG:saveSheetPNG,
+    stampKST:stampKST, fnoFromStamp:fnoFromStamp, refreshFrom3DIfNeeded:refreshFrom3DIfNeeded
   };
 })();
 </script>
