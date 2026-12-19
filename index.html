@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta property="og:type" content="website">
-<meta property="og:title" content="세종아크릴 3D 도면 미리보기">
-<meta property="og:description" content="손가락으로 360도 돌려보고 윗면·정면·아랫면까지 바로 확인하세요.">
 <title>아크릴 3D 미리보기</title>
 <meta name="theme-color" content="#EDF1F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#080C10" media="(prefers-color-scheme: dark)">
@@ -125,6 +122,14 @@
     position:absolute; left:8px; bottom:7px; font-size:10px; color:var(--ink-3);
     letter-spacing:-.01em; pointer-events:none;
   }
+  .stagebadge{
+    margin:7px 2px 0; font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:-.01em;
+    color:var(--ink-2);
+  }
+  .stagebadge:before{
+    content:""; display:inline-block; width:6px; height:6px; margin-right:6px;
+    border-radius:50%; background:var(--accent); vertical-align:1px;
+  }
 
   /* ---------- forms ---------- */
   .forms{display:grid; grid-template-columns:1fr 1fr; gap:7px}
@@ -142,6 +147,7 @@
   .formbtn.on{border-color:var(--accent); background:var(--accent-soft)}
   .formbtn.on .fi{color:var(--accent)}
   .formbtn.on .ft{color:var(--accent)}
+  .forms .formbtn:last-child:nth-child(odd){grid-column:1 / -1}
 
   /* ---------- dims ---------- */
   .dims{display:flex; flex-direction:column; gap:11px}
@@ -220,9 +226,10 @@
   .cutrow:last-child{border-bottom:0}
   .swatch{display:flex; align-items:center; justify-content:center; height:27px}
   .swatch svg{display:block; overflow:visible}
-  .swatch rect, .swatch polygon{
+  .swatch rect, .swatch polygon, .swatch circle{
     fill:var(--accent-soft); stroke:var(--accent); stroke-width:1; stroke-opacity:.8; stroke-linejoin:round;
   }
+  .swatch circle.hole{fill:var(--card)}
   .cdnote{display:block; font-family:var(--mono); font-style:normal; font-size:9px; color:var(--mark); letter-spacing:0; margin-top:1px}
   .cname{font-size:12px; color:var(--ink); letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .cqty{font-family:var(--mono); font-size:10.5px; color:var(--ink-3)}
@@ -236,6 +243,7 @@
   .tot .v{display:flex; align-items:baseline; gap:3px; margin-top:1px}
   .tot b{font-family:var(--mono); font-size:17px; font-weight:600; color:var(--ink); letter-spacing:-.04em}
   .tot i{font-family:var(--mono); font-style:normal; font-size:10px; color:var(--ink-3)}
+  .tot .eq{margin-left:auto; font-family:var(--mono); font-style:normal; font-size:10px; color:var(--ink-3); letter-spacing:-.02em}
   .foot{margin:9px 0 0; font-size:10px; color:var(--ink-3); line-height:1.5; letter-spacing:-.01em}
 
   /* ---------- dock ---------- */
@@ -328,9 +336,232 @@
   .sharehtml{background:var(--stage-bg); color:var(--ink); border:1px solid var(--line)}
   @media (prefers-color-scheme: dark){ .sharepng{color:#04191D} }
   .shareclose{background:transparent; color:var(--ink-2); border:1px solid var(--line)}
+  .sharecopymsg{min-height:0; margin-top:6px; font-size:11px; font-weight:700; color:var(--accent); letter-spacing:-.01em}
+  .shareactions a, .shareactions button{line-height:1.25}
+
+  /* 거래처 공유 모드(공유 링크·단독 HTML): 제품만 보기로 고정 — 입력·수량·계산·미리보기/공유 버튼 숨김 */
+  body.share-mode .top{display:none !important}
+  body.share-mode .tabs,
+  body.share-mode #paneCut,
+  body.share-mode .col,
+  body.share-mode .dock,
+  body.share-mode #stageBadge,
+  body.share-mode #clientToggle,
+  body.share-mode #shareBtn{display:none !important}
+  body.share-mode{background:var(--stage-bg)}
+  body.share-mode .sheet{padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+  body.share-mode .stage{border:0; box-shadow:none; background:transparent; padding:10px 8px 0}
+  body.share-mode .canvaswrap{border-radius:16px}
+
+  /* ---------- hidden ---------- */
+  [hidden]{display:none !important}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex; gap:4px; padding:4px; margin:-2px 0 14px; background:var(--paper-2); border:1px solid var(--line); border-radius:13px}
+  .tabs button{
+    flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:9px 5px; border:0; border-radius:10px; background:transparent; cursor:pointer;
+    font-family:var(--sans); font-size:13px; font-weight:700; letter-spacing:-.03em; color:var(--ink-3);
+  }
+  .tabs button .tk{font-family:var(--cond); font-size:10px; font-weight:700; letter-spacing:.14em; opacity:.75}
+  .tabs button.on{background:var(--card); color:var(--accent); box-shadow:0 1px 2px rgba(13,19,23,.07), 0 8px 18px -13px rgba(13,19,23,.55)}
+  .tabs .badge{font-family:var(--mono); font-size:10px; font-weight:600; color:var(--ink-3); background:var(--paper-2); border-radius:999px; padding:1px 6px; text-align:center; min-width:17px}
+  .tabs button.on .badge{color:var(--accent); background:var(--accent-soft)}
+
+  /* ---------- cut optimizer ---------- */
+  .cutgrid{display:flex; flex-direction:column; gap:12px; min-width:0}
+  .presets{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+  .pbtn{
+    display:flex; align-items:baseline; justify-content:space-between; gap:5px; min-width:0;
+    padding:8px 9px; border:1px solid var(--line); border-radius:10px;
+    background:transparent; color:var(--ink); cursor:pointer; text-align:left; font-family:var(--sans);
+  }
+  .pbtn .pl{font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pbtn .ps{font-size:9px; color:var(--ink-3); white-space:nowrap; flex:0 0 auto; letter-spacing:-.01em}
+  .pbtn.on{border-color:var(--accent); background:var(--accent-soft)}
+  .pbtn.on .pl{color:var(--accent)}
+
+  .sdims{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px}
+  .opts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:7px}
+  .sfield{display:block; min-width:0; background:var(--paper-2); border:1px solid transparent; border-radius:10px; padding:6px 8px 6px}
+  .sfield>span:first-child{display:block; font-size:9.5px; color:var(--ink-3); letter-spacing:-.02em; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sfield .numbox{display:flex; align-items:baseline; gap:2px; width:100%; border:0; background:transparent; padding:0}
+  .sfield .numbox input{
+    width:100%; min-width:0; border:0; background:transparent; color:var(--ink);
+    font-family:var(--mono); font-size:14px; font-weight:600; letter-spacing:-.03em; text-align:left;
+    padding:0; outline:none; appearance:textfield; -moz-appearance:textfield;
+  }
+  .sfield .numbox input::-webkit-outer-spin-button,
+  .sfield .numbox input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .sfield:focus-within{border-color:var(--accent); background:var(--card)}
+
+  .modes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
+  .mbtn{
+    display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0;
+    padding:7px 4px; border:1px solid var(--line); border-radius:9px;
+    background:transparent; color:var(--ink-2); cursor:pointer; font-family:var(--sans);
+  }
+  .mbtn b{font-size:11.5px; font-weight:700; letter-spacing:-.03em; color:var(--ink); white-space:nowrap}
+  .mbtn i{font-style:normal; font-size:9px; color:var(--ink-3); letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .mbtn.on{border-color:var(--accent); background:var(--accent-soft)}
+  .mbtn.on b{color:var(--accent)}
+
+  .srcnote{margin:0 0 8px; font-family:var(--mono); font-size:10px; color:var(--mark); line-height:1.45; letter-spacing:-.02em}
+
+  .prow{border:1px solid var(--line); border-radius:12px; padding:9px 10px 8px; margin-bottom:7px; background:var(--card)}
+  .ptop{display:flex; align-items:center; gap:6px; min-width:0}
+  .prow input.nm{
+    flex:1 1 auto; min-width:0; border:0; border-bottom:1px dashed transparent; background:transparent;
+    color:var(--ink); font-family:var(--sans); font-size:13px; font-weight:600; letter-spacing:-.02em;
+    padding:2px 0 1px; outline:none;
+  }
+  .prow input.nm:focus{border-bottom-color:var(--accent)}
+  .ibtn{
+    width:26px; height:26px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--ink-3);
+    font-family:var(--sans); font-size:12px; line-height:1; cursor:pointer; padding:0;
+  }
+  .ibtn:active{background:var(--accent-soft); color:var(--accent)}
+  .pdimrow{display:flex; align-items:flex-end; gap:5px; margin-top:7px; min-width:0}
+  .pf{flex:1 1 0; min-width:0; background:var(--paper-2); border:1px solid transparent; border-radius:9px; padding:4px 7px 5px}
+  .pf>span{display:block; font-size:9px; color:var(--ink-3); letter-spacing:-.02em; white-space:nowrap}
+  .pf input{
+    width:100%; min-width:0; border:0; background:transparent; color:var(--ink);
+    font-family:var(--mono); font-size:14px; font-weight:600; letter-spacing:-.03em; padding:0; outline:none;
+    appearance:textfield; -moz-appearance:textfield;
+  }
+  .pf input::-webkit-outer-spin-button, .pf input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .pf:focus-within{border-color:var(--accent); background:var(--card)}
+  .pfq{flex:0 0 56px}
+  .pdimrow .xs{flex:0 0 auto; padding:0 0 9px; color:var(--ink-3); font-size:11px; font-family:var(--mono)}
+  .pfoot{display:flex; align-items:center; gap:8px; margin-top:7px; min-width:0}
+  .rotbtn{
+    display:inline-flex; align-items:center; gap:4px; flex:0 0 auto;
+    font-family:var(--sans); font-size:10.5px; font-weight:600; letter-spacing:-.02em;
+    color:var(--ink-3); background:transparent; border:1px solid var(--line); border-radius:999px;
+    padding:3px 8px; cursor:pointer;
+  }
+  .rotbtn[aria-pressed="true"]{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+  .pmeta{margin-left:auto; font-family:var(--mono); font-size:10px; color:var(--ink-3); white-space:nowrap}
+
+  .addbtn{
+    width:100%; padding:10px; margin-top:3px; border:1px dashed var(--line); border-radius:10px;
+    background:transparent; color:var(--ink-2); font-family:var(--sans); font-size:12.5px; font-weight:600;
+    letter-spacing:-.02em; cursor:pointer;
+  }
+  .addbtn:active{border-color:var(--accent); color:var(--accent)}
+  .impbtn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; padding:11px;
+    border:1px solid var(--accent); border-radius:11px; background:var(--accent-soft); color:var(--accent);
+    font-family:var(--sans); font-size:13px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
+  }
+  .impbtn:active{filter:brightness(.96)}
+  .impask{margin-top:8px; padding:10px; border:1px solid var(--accent); border-radius:11px; background:var(--stage-bg)}
+  .impask p{margin:0 0 7px; font-size:11.5px; color:var(--ink-2); letter-spacing:-.02em}
+  .impask div{display:flex; gap:6px}
+  .impask button{
+    flex:1; padding:8px 4px; border:1px solid var(--line); border-radius:9px; background:var(--card);
+    color:var(--ink-2); font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
+  }
+  .impask button[data-imp="replace"]{border-color:var(--accent); background:var(--accent); color:#fff}
+  @media (prefers-color-scheme: dark){ .impask button[data-imp="replace"]{color:#04191D} }
+  .pactions{display:flex; gap:6px; margin-top:7px}
+  .pactions button{
+    flex:1; padding:9px 4px; border:1px solid var(--line); border-radius:9px; background:transparent;
+    color:var(--ink-2); font-family:var(--sans); font-size:11.5px; font-weight:600; letter-spacing:-.02em; cursor:pointer;
+  }
+  .pactions button:active{background:var(--accent-soft); color:var(--accent)}
+
+  .paste{margin-top:10px; border-top:1px solid var(--line-2); padding-top:9px}
+  .paste summary{
+    display:flex; align-items:center; gap:6px; cursor:pointer; list-style:none;
+    font-size:11.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.02em;
+  }
+  .paste summary::-webkit-details-marker{display:none}
+  .paste summary:before{content:""; width:0; height:0; border-left:4px solid var(--accent); border-top:3.5px solid transparent; border-bottom:3.5px solid transparent; transition:transform .15s}
+  .paste[open] summary:before{transform:rotate(90deg)}
+  .paste .phint{margin:7px 0 0; font-size:10px; color:var(--ink-3); line-height:1.5; letter-spacing:-.01em}
+  .paste textarea{
+    width:100%; margin-top:6px; padding:8px 9px; border:1px solid var(--line); border-radius:9px;
+    background:var(--paper-2); color:var(--ink); font-family:var(--mono); font-size:11.5px; line-height:1.55;
+    resize:vertical; outline:none;
+  }
+  .paste textarea:focus{border-color:var(--accent); background:var(--card)}
+  .paste .papply{
+    width:100%; margin-top:6px; padding:9px; border:0; border-radius:9px; background:var(--accent); color:#fff;
+    font-family:var(--sans); font-size:12.5px; font-weight:700; letter-spacing:-.02em; cursor:pointer;
+  }
+  @media (prefers-color-scheme: dark){ .paste .papply{color:#04191D} }
+  .paste .pmsg{margin:6px 0 0; font-size:10.5px; color:var(--mark); line-height:1.45}
+
+  .empty{border:1px dashed var(--line); border-radius:11px; padding:15px 12px; text-align:center; color:var(--ink-3)}
+  .empty b{display:block; font-size:12.5px; font-weight:700; color:var(--ink-2)}
+  .empty p{margin:5px 0 0; font-size:11px; line-height:1.55}
+
+  .rtiles{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .rtile{background:var(--paper-2); border-radius:11px; padding:8px 10px 9px; min-width:0}
+  .rtile>span:first-child{display:block; font-size:9.5px; color:var(--ink-3); letter-spacing:-.02em}
+  .rtile .rv{display:flex; align-items:baseline; gap:2px; margin-top:1px}
+  .rtile b{font-family:var(--mono); font-size:17px; font-weight:600; letter-spacing:-.04em; line-height:1.15}
+  .rtile i{font-family:var(--mono); font-style:normal; font-size:9.5px; color:var(--ink-3); white-space:nowrap}
+  .rtile .rsub{display:block; font-family:var(--mono); font-size:9.5px; color:var(--ink-3); margin-top:2px; letter-spacing:-.02em}
+  .rtile.pri{background:var(--accent-soft)}
+  .rtile.pri b, .rtile.pri .rsub{color:var(--accent)}
+  .rnote{margin:9px 0 0; font-size:10.5px; color:var(--ink-3); line-height:1.55; letter-spacing:-.01em}
+  .rtip{margin:9px 0 0; padding:8px 10px; border:1px solid var(--accent); border-radius:9px; background:var(--accent-soft); color:var(--ink-2); font-size:11px; line-height:1.55; letter-spacing:-.01em}
+  .rtip b{color:var(--accent); font-weight:700}
+  .rwarn{margin:9px 0 0; padding:8px 10px; border-radius:9px; background:var(--mark-soft); color:var(--mark); font-size:11px; line-height:1.55; letter-spacing:-.01em}
+  .ractions{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px}
+  .ractions button{
+    padding:9px 4px; border:1px solid var(--line); border-radius:9px; background:transparent;
+    color:var(--ink-2); font-family:var(--sans); font-size:11.5px; font-weight:600; letter-spacing:-.02em; cursor:pointer;
+  }
+  .ractions button:active{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
+  .copybox{margin-top:8px}
+  .copybox span{display:block; font-size:10px; color:var(--ink-3); margin-bottom:4px}
+  .copybox textarea{
+    width:100%; padding:8px 9px; border:1px solid var(--line); border-radius:9px; background:var(--paper-2);
+    color:var(--ink); font-family:var(--mono); font-size:10.5px; line-height:1.5; resize:vertical;
+    -webkit-user-select:text; user-select:text;
+  }
+  .bwrap{margin-top:14px; padding-top:12px; border-top:1px solid var(--line-2)}
+  .bhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; min-width:0}
+  .bhead h3{margin:0; font-size:12px; font-weight:700; letter-spacing:-.02em}
+  .bhead span{font-family:var(--mono); font-size:10px; color:var(--ink-3); text-align:right; letter-spacing:-.02em}
+  .board{display:block; width:100%; height:auto; border:1px solid var(--line-2); border-radius:10px; background:var(--stage-bg)}
+  .board .bsheet{fill:var(--card); stroke:var(--line)}
+  .board .bmargin{fill:none; stroke:var(--line)}
+  .board .bpart{fill:var(--accent-soft); stroke:var(--accent)}
+  .board .btxt{fill:var(--ink); font-family:var(--sans); font-weight:700}
+  .board .bdim{fill:var(--ink-3); font-family:var(--mono); font-weight:600}
+  .board .bnum{fill:var(--ink-3); font-family:var(--mono); font-weight:500}
+  .oclabel{margin-top:7px; font-size:9.5px; color:var(--ink-3); letter-spacing:-.02em}
+  .oclist{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px}
+  .oclist .oc{font-family:var(--mono); font-size:10px; color:var(--mark); background:var(--mark-soft); border-radius:6px; padding:2px 6px; letter-spacing:-.02em}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); z-index:45;
+    transform:translateX(-50%) translateY(6px); max-width:calc(100vw - 36px);
+    background:var(--ink); color:var(--paper); font-size:12px; font-weight:600; letter-spacing:-.02em;
+    padding:9px 14px; border-radius:999px; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .18s, transform .18s; box-shadow:0 12px 26px -14px rgba(0,0,0,.7);
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  button.cta{border:0; font-family:var(--sans); cursor:pointer}
+
+  @media (min-width: 900px){
+    .cutgrid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:14px; align-items:start}
+    .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .bwrap:first-of-type{margin-top:12px}
+  }
+  body.client-mode .tabs,
+  body.client-mode #paneCut{display:none !important}
+  body.client-mode #panePreview{display:block !important}
 </style>
 </head>
-<body class="client-mode">
+<body>
 
 <div class="sheet">
   <header class="top">
@@ -338,11 +569,20 @@
     <div class="titlerow">
       <h1>아크릴 3D 미리보기</h1>
       <div class="spec" id="specTop"></div>
-      
-      
+      <div class="spec" id="specCut" hidden></div>
+      <button type="button" class="sharebtn" id="shareBtn">공유</button>
+      <button type="button" class="modebtn" id="clientToggle" aria-pressed="false">제품만 보기</button>
     </div>
-    <p class="sub">치수만 넣으면 모양·재단 치수·무게가 바로 나옵니다.</p>
+    <p class="sub" id="subPreview">치수만 넣으면 모양·재단 치수·무게가 바로 나옵니다.</p>
+    <p class="sub" id="subCut" hidden>원장에 부품을 어떻게 놓을지 계산해 수율·자투리·배치도를 뽑습니다.</p>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button type="button" class="tab on" data-tab="preview" role="tab" aria-selected="true" aria-controls="panePreview"><span class="tk">3D</span> 미리보기</button>
+    <button type="button" class="tab" data-tab="cut" role="tab" aria-selected="false" aria-controls="paneCut"><span class="tk">CUT</span> 재단 최적화 <span class="badge" id="cutBadge">0</span></button>
+  </nav>
+
+  <div id="panePreview">
 
   <main class="grid">
     <section class="card stage">
@@ -365,6 +605,7 @@
         </div>
         <div class="hint">드래그로 회전 · 두 손가락으로 확대</div>
       </div>
+      <div class="stagebadge" id="stageBadge" hidden>원판 1개만 표시</div>
       <div style="height:11px"></div>
     </section>
 
@@ -373,7 +614,7 @@
         <h2>제품 형태</h2>
         <div class="forms" id="forms"></div>
 
-        <div class="sect">
+        <div class="sect" id="dimSect">
           <div class="sectlabel">치수 <b>W · D · H</b></div>
           <div class="dims">
             <div class="dim">
@@ -397,16 +638,39 @@
           </div>
         </div>
 
+        <div class="sect" id="discSect" hidden>
+          <div class="sectlabel">원판 치수 <b>지름 · 구멍 · 수량</b></div>
+          <div class="dims">
+            <div class="dim">
+              <div class="dh"><span class="dl">원판 지름</span>
+                <label class="numbox"><input type="number" id="diaNum" inputmode="numeric" min="20" max="2000" step="1" aria-label="원판 지름 파이"><i>파이</i></label>
+              </div>
+              <input type="range" id="diaRange" min="20" max="2000" step="10" aria-label="원판 지름 슬라이더">
+            </div>
+            <div class="dim">
+              <div class="dh"><span class="dl">가운데 구멍 지름 <span style="font-weight:400;color:var(--ink-3);font-size:10px">0이면 구멍 없음</span></span>
+                <label class="numbox"><input type="number" id="cdiaNum" inputmode="numeric" min="0" max="1990" step="1" aria-label="가운데 구멍 지름 파이"><i>파이</i></label>
+              </div>
+              <input type="range" id="cdiaRange" min="0" max="1990" step="1" aria-label="가운데 구멍 지름 슬라이더">
+            </div>
+            <div class="dim">
+              <div class="dh"><span class="dl">수량</span>
+                <label class="numbox"><input type="number" id="qtyNum" inputmode="numeric" min="1" max="999" step="1" aria-label="원판 수량"><i>개</i></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="sect">
           <div class="sectlabel">판재 두께 <b>T</b></div>
           <div class="chips" id="thicks"></div>
         </div>
 
         <div class="sect" id="holeSect">
-          <div class="sectlabel">상부 원형 홀 <b>Φ</b><span style="margin-left:auto;font-weight:400;color:var(--ink-3);font-size:10px">계단 단판 타공</span></div>
+          <div class="sectlabel">상부 원형 홀 <b>파이</b><span style="margin-left:auto;font-weight:400;color:var(--ink-3);font-size:10px">계단 단판 타공</span></div>
           <div class="chips" id="holeCounts"></div>
           <div class="dim" id="holeDiaRow" style="margin-top:10px">
-            <div class="dh"><span class="dl">홀 지름 <b>Φ</b></span>
+            <div class="dh"><span class="dl">홀 지름 <b>파이</b></span>
               <label class="numbox"><input type="number" id="holeNum" inputmode="numeric" min="20" max="150" step="1" aria-label="홀 지름 mm"><i>mm</i></label>
             </div>
             <input type="range" id="holeRange" min="20" max="150" step="1" aria-label="홀 지름 슬라이더">
@@ -440,14 +704,82 @@
         <h2>자동 재단 치수표 <span class="h2note" id="partCount"></span></h2>
         <div class="cuthead"><span></span><span>부품</span><span>수량</span><span class="ch-dim">재단 (mm)</span></div>
         <div id="cutlist"></div>
-        <div class="totals">
+        <div class="totals" id="totalsBox">
           <div class="tot"><span>총 소요 면적</span><div class="v"><b id="areaOut">0</b><i>㎡</i></div></div>
           <div class="tot"><span>예상 무게</span><div class="v"><b id="weightOut">0</b><i>kg</i></div></div>
+        </div>
+        <div class="totals" id="discTotals" hidden>
+          <div class="tot"><span>원판 1개 면적</span><div class="v"><b id="discArea1">0</b><i>cm²</i></div></div>
+          <div class="tot"><span>총 면적 <span id="discQtyNote">×4개</span></span><div class="v"><b id="discAreaAll">0</b><i>cm²</i></div></div>
+          <div class="tot"><span>예상 무게 · 1개</span><div class="v"><b id="discW1">0</b><i>g</i></div></div>
+          <div class="tot"><span>예상 무게 · 총</span><div class="v"><b id="discWAll">0</b><i>g</i><em class="eq" id="discWAllKg"></em></div></div>
         </div>
         <p class="foot" id="footNote">아크릴 비중 1.19 기준 · 재단 치수는 톱날 여유(kerf) 미포함</p>
       </section>
     </div>
   </main>
+  </div>
+
+  <div id="paneCut" hidden>
+    <div class="cutgrid">
+      <div class="col">
+        <section class="card">
+          <h2>원장 규격 <span class="h2note" id="sheetInfo"></span></h2>
+          <div class="presets" id="presets" role="group" aria-label="원장 규격"></div>
+          <div class="sdims">
+            <label class="sfield"><span>가로</span><span class="numbox"><input type="number" id="cutW" inputmode="numeric" min="100" max="6000" step="10" aria-label="원장 가로 mm"><i>mm</i></span></label>
+            <label class="sfield"><span>세로</span><span class="numbox"><input type="number" id="cutH" inputmode="numeric" min="100" max="6000" step="10" aria-label="원장 세로 mm"><i>mm</i></span></label>
+          </div>
+          <div class="opts">
+            <label class="sfield"><span>톱날 간격</span><span class="numbox"><input type="number" id="cutKerf" inputmode="numeric" min="0" max="20" step="1" aria-label="톱날 간격 mm"><i>mm</i></span></label>
+            <label class="sfield"><span>가장자리 여유</span><span class="numbox"><input type="number" id="cutMargin" inputmode="numeric" min="0" max="100" step="1" aria-label="가장자리 여유 mm"><i>mm</i></span></label>
+            <label class="sfield"><span>원장 수 제한</span><span class="numbox"><input type="number" id="cutLimit" inputmode="numeric" min="0" max="50" step="1" aria-label="원장 수 제한"><i>장</i></span></label>
+          </div>
+          <p class="foot">원장 수 제한 0이면 필요한 만큼 자동으로 늘립니다. 레이저·CNC로 자를 땐 톱날 간격을 0으로 두세요.</p>
+          <div class="sect">
+            <div class="sectlabel">재단 방식 <b>MODE</b></div>
+            <div class="modes" id="modes" role="group" aria-label="재단 방식"></div>
+          </div>
+        </section>
+
+        <section class="card" id="partsCard">
+          <h2>재단할 부품 <span class="h2note" id="partsInfo"></span></h2>
+          <p class="srcnote" id="srcNote" hidden></p>
+          <div id="partRows"></div>
+          <button type="button" class="addbtn" id="addPart">＋ 부품 추가</button>
+          <button type="button" class="impbtn" id="import3d">↧ 3D 부품 가져오기</button>
+          <div class="impask" id="importAsk" hidden>
+            <p>지금 목록을 3D 부품으로 바꿀까요?</p>
+            <div>
+              <button type="button" data-imp="replace">바꾸기</button>
+              <button type="button" data-imp="merge">추가하기</button>
+              <button type="button" data-imp="cancel">취소</button>
+            </div>
+          </div>
+          <div class="pactions">
+            <button type="button" id="sampleBtn">예시 불러오기</button>
+            <button type="button" id="clearBtn">모두 비우기</button>
+          </div>
+          <details class="paste" id="pasteBox">
+            <summary>목록 붙여넣기로 한 번에 넣기</summary>
+            <p class="phint">한 줄에 하나씩 적어 붙여넣으세요. 예) 전면판 800x500 2 또는 600*400*4</p>
+            <textarea id="pasteArea" rows="4" aria-label="부품 목록" placeholder="전면판 800x500 2&#10;측면판 500x350 4&#10;선반 760x300 3"></textarea>
+            <button type="button" class="papply" id="pasteApply">붙여넣은 목록 적용</button>
+            <p class="pmsg" id="pasteMsg"></p>
+          </details>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="cutResult">
+          <h2>재단 결과 <span class="h2note" id="resultInfo"></span></h2>
+          <div id="resultBody"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <div class="dock">
@@ -455,10 +787,49 @@
     <div class="dockline">
       <span class="ds" id="dockSpec"></span>
       <span class="dt" id="dockTotals"></span>
+      <span class="ds" id="dockSpecCut" hidden></span>
+      <span class="dt" id="dockTotalsCut" hidden></span>
     </div>
-    
+    <a class="cta" id="cta" href="prompt:아크릴 3D 미리보기에서 맞춘 치수로 견적서 초안 잡아 주세요.">
+      이 치수로 견적서 초안 부탁
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg>
+    </a>
+    <button type="button" class="cta" id="ctaCut" hidden>최적화 실행</button>
   </div>
-  
+</div>
+<div class="sharebg" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="sharebox">
+      <h3 id="shareTitle">거래처에 공유하기</h3>
+      <div class="sharestep">
+        <b>① 현재 치수 전체 링크 복사</b><br>
+        거래처가 이 링크를 열면 지금 치수·각도 그대로 바로 열립니다.
+        <div id="shareLinkText" style="margin-top:7px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--stage-bg);color:var(--ink);font-size:11px;line-height:1.45;word-break:break-all;user-select:text;-webkit-user-select:text"></div>
+        <div class="shareactions">
+          <button type="button" class="sharepng" id="shareCopyBtn">전체 링크 복사</button>
+          <a class="sharehtml" href="prompt:아크릴 3D 미리보기 현재 치수의 카톡 공유 웹 링크를 채팅으로 보내 주세요.">채팅으로 링크</a>
+        </div>
+        <div class="sharecopymsg" id="shareCopyMsg" role="status" aria-live="polite"></div>
+      </div>
+      <div class="sharestep">
+        <b>② 현재 각도 이미지 저장</b><br>
+        지금 보이는 각도 그대로 고해상도 PNG로 내려받습니다.
+        <div class="shareactions">
+          <a class="sharepng" id="sharePngBtn" download="세종아크릴_3D.png" href="#">각도 이미지 저장</a>
+          <a class="sharehtml" href="prompt:아크릴 3D 미리보기 현재 치수의 3D 이미지를 채팅으로 보내 주세요.">채팅으로 이미지</a>
+        </div>
+      </div>
+      <div class="sharestep">
+        <b>③ 현재 치수 단독 HTML 내려받기</b><br>
+        지금 치수가 박힌 HTML 파일. 받아서 브라우저로 열면 같은 원판이 보입니다.
+        <div class="shareactions">
+          <a class="sharepng" id="shareHtmlBtn" download="세종아크릴_3D뷰어.html" href="#">단독 HTML 내려받기</a>
+          <a class="sharehtml" href="prompt:아크릴 3D 미리보기 현재 치수의 단독 3D HTML 파일을 채팅으로 보내 주세요.">채팅으로 파일</a>
+        </div>
+      </div>
+      <div class="shareactions" style="margin-top:10px">
+        <button type="button" class="shareclose" id="shareCloseBtn" style="flex:1">닫기</button>
+      </div>
+    </div>
 </div>
 
 <script>
@@ -483,28 +854,37 @@
     open:  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 13h22v14H5z"/><path d="M5 13l5-4.5h17V13" stroke-dasharray="2.4 2.2"/></svg>',
     box:   '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 13h22v14H5z"/><path d="M3.5 10.5h25V13h-25z"/></svg>',
     step:  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 27V19h8v-5h8v-5h8v18z"/></svg>',
-    cover: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 8v19h22V8"/><path d="M5 13h22" stroke-dasharray="2.4 2.2"/></svg>'
+    cover: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 8v19h22V8"/><path d="M5 13h22" stroke-dasharray="2.4 2.2"/></svg>',
+    disc:  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><ellipse cx="16" cy="12" rx="11" ry="5"/><path d="M5 12v6c0 2.8 4.9 5 11 5s11-2.2 11-5v-6"/><ellipse cx="16" cy="12" rx="2.4" ry="1.1"/></svg>'
   };
 
   var FORMS = {
     open:  {name:'오픈형 진열대', sub:'윗면 오픈 · 5면', tag:'오픈형 진열대 · 윗면 오픈 5면', icon:ICON.open},
     box:   {name:'수납통',        sub:'뚜껑 포함 · 6면', tag:'수납통 · 뚜껑 포함 6면', icon:ICON.box},
     step:  {name:'계단식 진열대', sub:'3단 · 계단 측판', tag:'계단식 진열대 · 3단 · 앞뒤 막힘', icon:ICON.step},
-    cover: {name:'ㄷ자 보호커버', sub:'앞뒤 오픈 · 3면', tag:'ㄷ자 보호커버 · 앞뒤 오픈', icon:ICON.cover}
+    cover: {name:'ㄷ자 보호커버', sub:'앞뒤 오픈 · 3면', tag:'ㄷ자 보호커버 · 앞뒤 오픈', icon:ICON.cover},
+    disc:  {name:'원판',          sub:'원형 판재 · 가운데 구멍', tag:'원판 · 원형 판재 · 가운데 구멍', icon:ICON.disc}
   };
 
   var LIMITS = {w:[50,2000], d:[50,800], h:[50,800]};
+  var DISC_LIMITS = {dia:[20,2000], cdia:[0,1990], qty:[1,999]};
   var THICKS = [3,5,8,10];
   var HOLE_COUNTS = [0,1,2,3,4,5];
   var POCKET_DEPTHS = [0,1,2,3,4,5];
   var HOLE_SEG = 24;                       /* 홀 원 둘레 분할 수 */
+  var DISC_SEG = 64;                       /* 원판 둘레 분할 수 */
   var KEY = {form:'sejong3d.form', w:'sejong3d.w', d:'sejong3d.d', h:'sejong3d.h', t:'sejong3d.t', color:'sejong3d.color',
              hole:'sejong3d.holeCount', holeDia:'sejong3d.holeDia', pocket:'sejong3d.pocketDepth',
-             holeGap:'sejong3d.holeGap', holeSide:'sejong3d.holeSide', holeFB:'sejong3d.holeFB'};
+             holeGap:'sejong3d.holeGap', holeSide:'sejong3d.holeSide', holeFB:'sejong3d.holeFB',
+             dia:'sejong3d.discDia', cdia:'sejong3d.discHoleDia', qty:'sejong3d.discQty'};
   var KEY_CLIENT = 'sejong3d.clientView';
-  var S = {form:'open', w:300, d:200, h:250, t:5, color:'clear', hole:0, holeDia:50, pocket:0};
+  var S = {form:'open', w:300, d:200, h:250, t:5, color:'clear', hole:0, holeDia:50, pocket:0,
+           dia:350, cdia:5, qty:4};
   var HS = {gap:null, side:null, fb:null}; /* null이면 균등 자동 배치 */
-  var clientView = true;
+  var clientView = false;
+  var shareMode = false;   /* 공유 링크·단독 HTML로 열린 거래처 전용 화면 — 제품만 보기로 고정 */
+  var QVIEW = null;   /* 링크·단독 파일에 담긴 현재 시점(각도·확대) — view가 만들어질 때 적용한다 */
+  var SHARE = {};     /* buildShareURL · buildClientHTML · captureAnglePNG (wireButtons에서 채움) */
 
   /* ============================== helpers ============================== */
   function $(id){ return document.getElementById(id); }
@@ -512,6 +892,11 @@
   function fmt(n){
     var r = Math.round(n);
     return Math.abs(n - r) < 0.05 ? String(r) : (Math.round(n*10)/10).toFixed(1);
+  }
+  function grp(v, d){
+    var s = Number(v).toFixed(d).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s.join('.');
   }
   function niceStep(v){
     if (!(v > 0)) return 50;
@@ -557,10 +942,22 @@
           var qhc = parseInt(qs.get('hc'), 10); if (!isNaN(qhc)) S.hole = clamp(qhc, 0, 5);
           var qhd = parseInt(qs.get('hd'), 10); if (!isNaN(qhd)) S.holeDia = clamp(qhd, 20, 150);
           var qpd = parseInt(qs.get('pd'), 10); if (!isNaN(qpd)) S.pocket = clamp(qpd, 0, Math.min(5, Math.max(S.t - 1, 0)));
+          var qdia = parseInt(qs.get('dia'), 10); if (!isNaN(qdia)) S.dia = clamp(qdia, DISC_LIMITS.dia[0], DISC_LIMITS.dia[1]);
+          var qcd = parseInt(qs.get('cd'), 10); if (!isNaN(qcd)) S.cdia = clamp(qcd, 0, Math.max(S.dia - 10, 0));
+          var qqn = parseInt(qs.get('qn'), 10); if (!isNaN(qqn)) S.qty = clamp(qqn, DISC_LIMITS.qty[0], DISC_LIMITS.qty[1]);
           if (qs.has('hg') && qs.get('hg') !== ''){ var qhg = parseFloat(qs.get('hg')); if (!isNaN(qhg)) HS.gap = qhg; }
           if (qs.has('hs') && qs.get('hs') !== ''){ var qhs = parseFloat(qs.get('hs')); if (!isNaN(qhs)) HS.side = qhs; }
           if (qs.has('hf') && qs.get('hf') !== ''){ var qhf = parseFloat(qs.get('hf')); if (!isNaN(qhf)) HS.fb = qhf; }
+          /* 현재 시점(각도·확대) — yaw/pitch(상하 각도)/zoom */
+          var qyaw = parseFloat(qs.get('yaw'));
+          var qpitch = parseFloat(qs.get('pitch'));
+          var qzoom = parseFloat(qs.get('zoom'));
+          if (!isNaN(qyaw) || !isNaN(qpitch) || !isNaN(qzoom)){
+            QVIEW = {yaw: isNaN(qyaw) ? null : qyaw, elev: isNaN(qpitch) ? null : qpitch, zoom: isNaN(qzoom) ? null : qzoom};
+          }
+          if (S.form === 'disc' && S.color === 'clear') S.color = 'black';   /* 원판은 투명 대신 흑색 불투명 */
           clientView = true;
+          shareMode = true;   /* 공유 링크로 열면 거래처 전용 제품만 보기로 고정 */
           return;
         }
       } catch(e){}
@@ -576,10 +973,20 @@
       S.hole = clamp(Math.round(P0.hole || 0), 0, 5);
       S.holeDia = clamp(Math.round(P0.holeDia || 50), 20, 150);
       S.pocket = clamp(Math.round(P0.pocket || 0), 0, Math.min(5, Math.max(S.t - 1, 0)));
+      if (P0.dia !== undefined){ var pdia = Math.round(P0.dia); if (!isNaN(pdia)) S.dia = clamp(pdia, DISC_LIMITS.dia[0], DISC_LIMITS.dia[1]); }
+      if (P0.cdia !== undefined){ var pcd = Math.round(P0.cdia); if (!isNaN(pcd)) S.cdia = clamp(pcd, 0, Math.max(S.dia - 10, 0)); }
+      if (P0.qty !== undefined){ var pqn = Math.round(P0.qty); if (!isNaN(pqn)) S.qty = clamp(pqn, DISC_LIMITS.qty[0], DISC_LIMITS.qty[1]); }
       if (typeof P0.holeGap === 'number') HS.gap = P0.holeGap;
       if (typeof P0.holeSide === 'number') HS.side = P0.holeSide;
       if (typeof P0.holeFB === 'number') HS.fb = P0.holeFB;
+      if (typeof P0.yaw === 'number' || typeof P0.elev === 'number' || typeof P0.zoom === 'number'){
+        QVIEW = {yaw: (typeof P0.yaw === 'number') ? P0.yaw : null,
+                 elev: (typeof P0.elev === 'number') ? P0.elev : null,
+                 zoom: (typeof P0.zoom === 'number') ? P0.zoom : null};
+      }
+      if (S.form === 'disc' && S.color === 'clear') S.color = 'black';   /* 원판은 투명 대신 흑색 불투명 */
       clientView = true;
+      shareMode = true;   /* 단독 HTML 파일도 거래처 전용 제품만 보기로 고정 */
       return;
     }
     function get(k){
@@ -596,15 +1003,20 @@
       if (k === 'hole'){ S.hole = clamp(n, 0, 5); return; }
       if (k === 'holeDia'){ S.holeDia = clamp(n, 20, 150); return; }
       if (k === 'pocket'){ S.pocket = clamp(n, 0, 5); return; }
+      if (k === 'dia'){ S.dia = clamp(n, DISC_LIMITS.dia[0], DISC_LIMITS.dia[1]); return; }
+      if (k === 'cdia'){ S.cdia = clamp(n, 0, DISC_LIMITS.cdia[1]); return; }
+      if (k === 'qty'){ S.qty = clamp(n, DISC_LIMITS.qty[0], DISC_LIMITS.qty[1]); return; }
       if (k === 'holeGap' || k === 'holeSide' || k === 'holeFB' || !LIMITS[k]) return;
       S[k] = clamp(Math.round(n), LIMITS[k][0], LIMITS[k][1]);
     });
+    if (S.cdia > Math.max(S.dia - 10, 0)) S.cdia = Math.max(S.dia - 10, 0);
     try {
       var hg = localStorage.getItem(KEY.holeGap); if (hg !== null && hg !== '') HS.gap = parseFloat(hg);
       var hsd = localStorage.getItem(KEY.holeSide); if (hsd !== null && hsd !== '') HS.side = parseFloat(hsd);
       var hfb = localStorage.getItem(KEY.holeFB); if (hfb !== null && hfb !== '') HS.fb = parseFloat(hfb);
     } catch(e){}
     try { var cvRaw = localStorage.getItem(KEY_CLIENT); if (cvRaw === '1' || cvRaw === 'true') clientView = true; } catch(e){}
+    if (S.form === 'disc' && S.color === 'clear') S.color = 'black';   /* 원판은 투명 대신 흑색 불투명(이전 저장값 clear도 흑색으로) */
   })();
 
   /* ============================== geometry ============================== */
@@ -667,14 +1079,17 @@
     return {gap:gapEff, side:sideEff, fbFront:fbFront, fbBack:fbBack, innerW:innerW, tread1:tread1};
   }
 
-  function buildParts(form, W, D, H, T, hcIn, hdIn, pkIn, hsIn){
+  function buildParts(form, W, D, H, T, hcIn, hdIn, pkIn, hsIn, dcIn){
     var parts = [];
+    var discInfo = null;
+    var dc = dcIn || {};
     var innerW = Math.max(W - 2*T, 1);
     var wallH = (form === 'box') ? Math.max(H - 2*T, T) : Math.max(H - T, T);
     function add(name, qty, w, h, prims, opt){
       opt = opt || {};
       parts.push({name:name, qty:qty, w:w, h:h, prims:prims,
-                  sil:opt.sil || null, areaFactor:(opt.areaFactor || 1), note:opt.note || ''});
+                  sil:opt.sil || null, areaFactor:(opt.areaFactor || 1), note:opt.note || '',
+                  areaMm2:opt.areaMm2 || 0, shape:opt.shape || ''});
     }
 
     if (form === 'open' || form === 'box'){
@@ -747,7 +1162,7 @@
         var gapFBStr = (Math.abs(hl.fbFront - hl.fbBack) < 0.15)
           ? ('앞뒤 ' + fmt(hl.fbFront))
           : ('앞 ' + fmt(hl.fbFront) + '/뒤 ' + fmt(hl.fbBack));
-        var hNote = 'Φ' + Math.round(diaEff) + '홀 ×' + hc + ' (';
+        var hNote = Math.round(diaEff) + '파이 홀 ×' + hc + ' (';
         if (hc > 1) hNote += '사이 ' + gapBetween + ' · ';
         hNote += '좌우 ' + gapSide + ' · ' + gapFBStr + ')';
         treadNotes.push(hNote);
@@ -767,6 +1182,17 @@
         {t:'prism', x0:xL - T/2, x1:xL + T/2, poly:prof},
         {t:'prism', x0:xR - T/2, x1:xR + T/2, poly:prof}
       ], {areaFactor:2/3, sil:sil});
+    } else if (form === 'disc'){
+      /* 원판(원형 판재): 지름 dia(파이) · 두께 T · 가운데 관통 구멍 cdia(파이, 0이면 없음) · 수량 qty */
+      var dia = clamp(Math.round(dc.dia || 350), DISC_LIMITS.dia[0], DISC_LIMITS.dia[1]);
+      var cdia = clamp(Math.round(dc.cdia === undefined || dc.cdia === null ? 0 : dc.cdia), 0, Math.max(dia - 10, 0));
+      var qty = clamp(Math.round(dc.qty || 1), DISC_LIMITS.qty[0], DISC_LIMITS.qty[1]);
+      var Rd = dia/2, hrd = cdia/2;
+      var area1mm2 = Math.PI/4 * (dia*dia - cdia*cdia);   /* 구멍 면적을 뺀 순수 아크릴 면적 */
+      add('원판', qty, dia, dia, [{t:'disc', R:Rd, hr:hrd, T:T}],
+          {areaMm2:area1mm2, shape:'disc', note:(cdia > 0 ? ('가운데 ' + cdia + '파이 구멍') : '가운데 구멍 없음')});
+      discInfo = {dia:dia, cdia:cdia, qty:qty, R:Rd, hr:hrd, areaMm2:area1mm2,
+                  area1:area1mm2/100, areaAll:area1mm2*qty/100};   /* 면적 단위 cm² */
     } else {
       add('바닥판', 1, W, D, [bx(0, T/2, 0, W, T, D)]);
       add('좌판', 1, D, wallH, [bx(-(W - T)/2, T + wallH/2, 0, T, wallH, D)]);
@@ -775,12 +1201,21 @@
 
     var area = 0, pieces = 0;
     for (var i = 0; i < parts.length; i++){
-      parts[i].area = parts[i].w * parts[i].h * parts[i].qty * parts[i].areaFactor / 1e6;
+      if (parts[i].areaMm2) parts[i].area = parts[i].areaMm2 * parts[i].qty * parts[i].areaFactor / 1e6;
+      else parts[i].area = parts[i].w * parts[i].h * parts[i].qty * parts[i].areaFactor / 1e6;
       area += parts[i].area;
       pieces += parts[i].qty;
     }
     var weight = area * (T/1000) * 1190;   /* 1.19 g/cm3 */
-    return {parts: parts, pieces: pieces, area: area, weight: weight, wallH: wallH, innerW: innerW};
+    var out = {parts: parts, pieces: pieces, area: area, weight: weight, wallH: wallH, innerW: innerW, disc: null};
+    if (discInfo){
+      discInfo.weight1 = discInfo.area1 * (T/10) * 1.19 / 1000;     /* kg, 1개 (비중 1.19) */
+      discInfo.weightAll = weight;                                  /* kg, 전수량 */
+      discInfo.weight1g = discInfo.weight1 * 1000;                  /* g */
+      discInfo.weightAllg = weight * 1000;                          /* g */
+      out.disc = discInfo;
+    }
+    return out;
   }
 
   /* ============================== camera ============================== */
@@ -788,6 +1223,12 @@
   var ctx = cv ? cv.getContext('2d') : null;
   var VW = 320, VH = 300, DPR = 1;
   var view = {yaw:0.72, elev:0.44, zoom:1};
+  /* 링크·단독 파일에 담긴 현재 시점(각도·확대)을 열 때 그대로 적용 */
+  if (QVIEW){
+    if (typeof QVIEW.yaw === 'number') view.yaw = QVIEW.yaw;
+    if (typeof QVIEW.elev === 'number') view.elev = clamp(QVIEW.elev, -1.54, 1.54);
+    if (typeof QVIEW.zoom === 'number') view.zoom = clamp(QVIEW.zoom, 0.55, 2.6);
+  }
   var rafId = 0, tween = null;
 
   function requestRender(){
@@ -904,11 +1345,180 @@
     }
   }
 
+  /* 원판(원통 판재): 윗면·아랫면 원형(가운데 구멍은 반대 감김으로 뚫음) + 옆면 띠 + 구멍 안쪽 벽 */
+  function pushDisc(out, p){
+    var R = p.R, hr = p.hr || 0, T = p.T, n = DISC_SEG, i;
+    var top = [], bot = [];
+    for (i = 0; i < n; i++){
+      var a = i/n*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+      top.push([R*c, T, R*s]);
+      bot.push([R*c, 0, R*s]);
+    }
+    var tf = {n:[0,1,0], large:true, disc:true, v:top};
+    var bf = {n:[0,-1,0], large:true, disc:true, v:bot};
+    if (hr > 0){
+      tf.holes = holePolys([{x:0, z:0, r:hr}], T);
+      bf.holes = holePolys([{x:0, z:0, r:hr}], 0);
+    }
+    out.push(bf); out.push(tf);
+    /* 옆면 — 두께 T 높이의 띠 (윗·아랫면 윤곽선이 원의 테두리를 그린다) */
+    for (i = 0; i < n; i++){
+      var t0 = i/n*Math.PI*2, t1 = (i + 1)/n*Math.PI*2;
+      var c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+      var tm = (t0 + t1)/2;
+      out.push({
+        n:[Math.cos(tm), 0, Math.sin(tm)],
+        large:false, noline:true, discWall:true,
+        v:[[R*c0,0,R*s0],[R*c1,0,R*s1],[R*c1,T,R*s1],[R*c0,T,R*s0]]
+      });
+    }
+    /* 가운데 관통 구멍 안쪽 벽 */
+    if (hr > 0) pushHoleWall(out, 0, 0, 0, T, hr, HOLE_SEG, false);
+  }
+
+  /* 원판 전용 매끄러운 불투명 렌더
+     — 원(타원) 곡선을 연속 패스 하나로 그려, 조각 조각의 옆면 이음매가 점선처럼 보이던 테두리를 없앤다.
+     — 흑색 재질은 alpha 1 불투명으로 그린다.
+     — 가운데 구멍은 위 테두리 실선 타원 + 양옆 아래로 점선 2줄 + 아래 바닥 테두리 호(점선)로 관통 구멍을 보여 준다.
+       표시가 점처럼 뭉개지지 않도록 그리는 반지름에만 최소 표시 크기(MIN_HOLE_FRAC)를 두고, 계산값은 입력값 그대로다. */
+  var MIN_HOLE_FRAC = 0.09;   /* 화면 표시용 최소 구멍 반지름 = 외경 반지름 × 9% (시각 비율만, 수치 계산과 무관) */
+  function drawDiscSolid(st){
+    var c = st.ctx, mat = st.mat, R = st.R, hr = st.hr || 0, T = st.T, yaw = st.yaw;
+    var P = st.P, cyaw = st.cyaw, syaw = st.syaw, ce = st.ce, se = st.se;
+    var LX = st.LX, LY = st.LY, LZ = st.LZ;
+    var opaque = (mat === MATS.black);
+    var fa = opaque ? 1 : mat.fa, ea = opaque ? 1 : mat.ea;
+    var faceCol = mat.face, edgeCol = mat.edge;
+    var ARC = 144;
+    var fromTop = (se >= 0);
+    var faceY = fromTop ? T : 0, otherY = fromTop ? 0 : T;
+    var faceN = fromTop ? [0, 1, 0] : [0, -1, 0], otherN = fromTop ? [0, -1, 0] : [0, 1, 0];
+    /* 그리기용 구멍 반지름 — 입력값 hr이 너무 작으면 보이도록 최소 표시 크기까지 키운다(계산은 hr 그대로) */
+    var hd = (hr > 0) ? Math.max(hr, R * MIN_HOLE_FRAC) : 0;
+
+    function lam(n){
+      var nx = n[0]*cyaw - n[2]*syaw;
+      var ny2 = n[1]*ce - (n[0]*syaw + n[2]*cyaw)*se;
+      var nz2 = -(n[0]*syaw*ce + n[1]*se + n[2]*cyaw*ce);
+      var nl = Math.sqrt(nx*nx + ny2*ny2 + nz2*nz2) || 1;
+      return Math.max(0, (nx*LX + ny2*LY + nz2*LZ)/nl);
+    }
+    function rgba(col, shade, a){
+      return 'rgba(' + Math.min(255, Math.round(col[0]*shade)) + ',' +
+        Math.min(255, Math.round(col[1]*shade)) + ',' + Math.min(255, Math.round(col[2]*shade)) + ',' + a.toFixed(3) + ')';
+    }
+    /* v: 화면 기준 원 둘레 각도(0=오른쪽, π/2=카메라 쪽) — 화면 x = 중심 + 반지름·cos v */
+    function pt(rad, y, v){ var a = v - yaw; return P(rad*Math.cos(a), y, rad*Math.sin(a)); }
+    function ring(rad, y, steps){
+      var n = steps || ARC, i, p;
+      for (i = 0; i <= n; i++){
+        p = pt(rad, y, i/n*Math.PI*2);
+        if (i === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y);
+      }
+      c.closePath();
+    }
+    function arcTo(rad, y, v0, v1, steps){
+      var n = steps || ARC, i, p;
+      for (i = 0; i <= n; i++){
+        p = pt(rad, y, v0 + (v1 - v0)*i/n);
+        c.lineTo(p.x, p.y);
+      }
+    }
+    /* 원통 옆면 띠 — 보이는 반원(v0→v1)을 윗호·아랫호로 이은 연속 곡면 하나 */
+    function band(rad, v0, v1){
+      c.beginPath();
+      arcTo(rad, T, v0, v1);
+      arcTo(rad, 0, v1, v0);
+      c.closePath();
+    }
+    function bandGradient(rad, v0, v1, inward){
+      var p0 = pt(rad, T/2, v0), p1 = pt(rad, T/2, v1);
+      var g = c.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+      var steps = 6, mid = (v0 + v1)/2, c0 = Math.cos(v0), c1 = Math.cos(v1);
+      for (var s = 0; s <= steps; s++){
+        var t = s/steps;
+        /* 그라디언트 위치 t ↔ 화면 x 위치 ↔ 원 둘레 각도 v */
+        var av = Math.acos(Math.max(-1, Math.min(1, c0 + (c1 - c0)*t)));
+        var v = (Math.sin(mid) >= 0) ? av : (Math.PI*2 - av);
+        var a = v - yaw, sg = inward ? -1 : 1;
+        g.addColorStop(t, rgba(edgeCol, 0.80 + 0.55*lam([sg*Math.cos(a), 0, sg*Math.sin(a)]), ea));
+      }
+      return g;
+    }
+
+    /* 1) 반대쪽(가려지는) 면 — 가운데 구멍은 뚫어서 구멍 너머 바닥이 보이게 */
+    c.beginPath(); ring(R, otherY);
+    if (hd > 0) ring(hd, otherY);
+    c.fillStyle = rgba(faceCol, 0.62 + 0.50*lam(otherN), fa);
+    c.fill('evenodd');
+
+    /* 2) 가운데 구멍 안쪽 벽 — 보이는 반대쪽 반원(v: π→2π) */
+    if (hd > 0){
+      band(hd, Math.PI, Math.PI*2);
+      c.fillStyle = bandGradient(hd, Math.PI, Math.PI*2, true);
+      c.fill();
+    }
+
+    /* 3) 바깥 옆면 띠 — 카메라를 보는 반원(v: 0→π) */
+    band(R, 0, Math.PI);
+    c.fillStyle = bandGradient(R, 0, Math.PI, false);
+    c.fill();
+
+    /* 4) 보이는 원면 — 가운데 구멍은 뚫어서 */
+    c.beginPath(); ring(R, faceY);
+    if (hd > 0) ring(hd, faceY);
+    c.fillStyle = rgba(faceCol, 0.62 + 0.50*lam(faceN), fa);
+    c.fill('evenodd');
+
+    /* 5) 윤관·옆면 테두리·구멍 위 테두리 실선 */
+    var shFace = 0.80 + 0.55*lam(faceN);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.lineWidth = 1;
+    c.strokeStyle = rgba(edgeCol, shFace, (opaque ? 0.95 : 0.55));
+    c.beginPath(); ring(R, faceY);
+    if (hd > 0) ring(hd, faceY);
+    c.stroke();
+    band(R, 0, Math.PI);
+    c.strokeStyle = rgba(edgeCol, shFace, (opaque ? 0.95 : 0.9));
+    c.stroke();
+    if (hd > 0){
+      /* 구멍 위 테두리 — 실선 타원(관통 구멍 표시와 같은 색으로 또렷하게) */
+      c.lineWidth = 1.3;
+      c.beginPath(); ring(hd, faceY);
+      c.strokeStyle = st.dashColor || 'rgba(162,112,31,0.95)';
+      c.stroke();
+    }
+
+    /* 6) 가운데 구멍 관통 점선 — 위 테두리에서 양옆으로 아래까지 내려가는 점선 2줄 + 아래 바닥 테두리 호(점선).
+          표시 반지름 hd가 입력 구멍 지름을 따라가고, 구멍 0이면(hr<=0) 아예 그리지 않는다. */
+    if (hd > 0){
+      /* 화면 px — 얇은 판(정면·측면)에서도 판 위·밑으로 점선이 또렷이 보이게 길게 뻗고, 정·배면에서는 짧게 */
+      var OVER = (Math.abs(se) > 0.85) ? 12 : 26;
+      c.save();
+      c.setLineDash([4, 3]);
+      c.lineWidth = 1.1;
+      c.lineCap = 'butt';
+      c.lineJoin = 'round';
+      c.strokeStyle = st.dashColor || 'rgba(162,112,31,0.95)';
+      /* 아래 바닥 테두리 — 아랫면 원(바닥 호 포함) */
+      c.beginPath(); ring(hd, otherY); c.stroke();
+      /* 양옆에서 아래로 내려가는 관통 점선 2줄 — 구멍 지름 폭에 맞춰 위→아래 */
+      var dR0 = pt(hd, faceY, 0), dR1 = pt(hd, otherY, 0), dL0 = pt(hd, faceY, Math.PI), dL1 = pt(hd, otherY, Math.PI);
+      c.beginPath();
+      c.moveTo(dR0.x, dR0.y - OVER); c.lineTo(dR1.x, dR1.y + OVER);
+      c.moveTo(dL0.x, dL0.y - OVER); c.lineTo(dL1.x, dL1.y + OVER);
+      c.stroke();
+      c.restore();
+    }
+  }
+
   function render(){
     if (!ctx) return;
     var W = S.w, D = S.d, H = S.h, T = S.t;
+    if (S.form === 'disc'){ W = S.dia; D = S.dia; H = T; }
     var pal = palette();
-    var model = buildParts(S.form, W, D, H, T, S.hole, S.holeDia, S.pocket, HS);
+    var model = buildParts(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket, HS, {dia:S.dia, cdia:S.cdia, qty:S.qty});
     var i, j, f, q;
 
     ctx.clearRect(0, 0, VW, VH);
@@ -932,6 +1542,7 @@
       for (j = 0; j < prims.length; j++){
         var pm = prims[j];
         if (pm.t === 'prism'){ pushPrism(faces, pm); continue; }
+        if (pm.t === 'disc'){ pushDisc(faces, pm); continue; }
         pushBox(faces, pm);
         if (pm.holes){
           var hy1 = pm.c[1] + pm.s[1]/2, hy0 = hy1 - pm.s[1];
@@ -984,8 +1595,12 @@
       }
     }
     var bw = Math.max(bx1 - bx0, 1e-6), bh = Math.max(by1 - by0, 1e-6);
-    var k = Math.min(VW*0.60/bw, VH*0.60/bh) * view.zoom;
-    var ox = VW/2 - (bx0 + bx1)/2*k;
+    /* 제품만 보기(원판): 입력·계산 없이 원판만 크게 보이도록 캔버스에 더 꽉 차게 그린다 */
+    var clientDisc = !!clientView && S.form === 'disc';
+    var fitFrac = clientDisc ? 0.86 : 0.60;
+    var k = Math.min(VW*fitFrac/bw, VH*fitFrac/bh) * view.zoom;
+    /* 제품만 보기 원판은 오른쪽 확대·축소 버튼(+·−)과 겹치지 않게 살짝 왼쪽으로 비켜 놓는다 */
+    var ox = VW/2 - (bx0 + bx1)/2*k - (clientDisc ? 15 : 0);
     var oy = VH/2 + (by0 + by1)/2*k;
     function P(x, y, z){
       var r = raw(x, y, z);
@@ -1019,8 +1634,16 @@
     ctx.restore();
 
     /* --- faces, far to near --- */
+    var isDiscForm = (S.form === 'disc');
     var mat = MATS[S.color] || MATS.clear;
+    if (isDiscForm && S.color === 'clear') mat = MATS.black;   /* 원판은 투명 재질 대신 흑색 불투명 */
     var LX = -0.42, LY = 0.78, LZ = -0.46;
+    if (isDiscForm){
+      /* 원판 전용 매끄러운 원통 렌더 — 수량과 상관없이 뷰에는 항상 1개만 그린다(가운데 구멍 관통 점선 포함) */
+      drawDiscSolid({ctx:ctx, mat:mat, R:W/2, hr:(S.cdia || 0)/2, T:T, P:P, yaw:view.yaw,
+                     cyaw:cyaw, syaw:syaw, ce:ce, se:se, LX:LX, LY:LY, LZ:LZ,
+                     dashColor: hexRGBA(pal.mark, 0.95)});
+    } else {
     faces.sort(function(a, b){ return b.depth - a.depth; });
     for (i = 0; i < faces.length; i++){
       f = faces[i];
@@ -1065,14 +1688,30 @@
                         Math.min(255, Math.round(mat.edge[2]*shade)) + ',' + (f.large ? 0.55 : 0.9) + ')');
       ctx.stroke();
     }
+    }
 
     /* --- dimensions --- */
     var pad = Math.max(W, D) * 0.13 + 18;
-    var dims = [
-      {a:[-W/2, 0, D/2 + pad], b:[W/2, 0, D/2 + pad], e1:[-W/2, 0, D/2], e2:[W/2, 0, D/2], txt:'W ' + fmt(W)},
-      {a:[W/2 + pad, 0, D/2], b:[W/2 + pad, 0, -D/2], e1:[W/2, 0, D/2], e2:[W/2, 0, -D/2], txt:'D ' + fmt(D)},
-      {a:[W/2 + pad*0.45, 0, -D/2 - pad*0.5], b:[W/2 + pad*0.45, H, -D/2 - pad*0.5], e1:[W/2, 0, -D/2], e2:[W/2, H, -D/2], txt:'H ' + fmt(H)}
-    ];
+    var dims, leaders = [];
+    if (S.form === 'disc'){
+      var Rd = W/2;
+      /* 제품만 보기에서는 긴 지름 치수선 대신 원판에 붙은 작은 지름 칩만 둔다(원판을 화면에 꽉 차게 키우기 위해) */
+      dims = clientDisc ? [] : [
+        {a:[-Rd, 0, Rd + pad], b:[Rd, 0, Rd + pad], e1:[-Rd, 0, Rd], e2:[Rd, 0, Rd], txt:'지름 ' + fmt(W) + '파이'}
+      ];
+      if (S.cdia > 0){
+        /* 지시선은 구멍 중심이 아니라 보이는 구멍 테두리 오른쪽 가장자리에 닮는다(관통 점선을 가리지 않게) */
+        var hdLead = Math.max(S.cdia/2, (W/2)*MIN_HOLE_FRAC);
+        leaders.push({ax:hdLead*cyaw, ay:T, az:-hdLead*syaw, dx:42, dy:-30, txt:'가운데 ' + fmt(S.cdia) + '파이'});
+      }
+      leaders.push({ax:-Rd*cyaw, ay:T/2, az:Rd*syaw, dx:30, dy:-52, txt:'두께 ' + fmt(T) + 'mm'});
+    } else {
+      dims = [
+        {a:[-W/2, 0, D/2 + pad], b:[W/2, 0, D/2 + pad], e1:[-W/2, 0, D/2], e2:[W/2, 0, D/2], txt:'W ' + fmt(W)},
+        {a:[W/2 + pad, 0, D/2], b:[W/2 + pad, 0, -D/2], e1:[W/2, 0, D/2], e2:[W/2, 0, -D/2], txt:'D ' + fmt(D)},
+        {a:[W/2 + pad*0.45, 0, -D/2 - pad*0.5], b:[W/2 + pad*0.45, H, -D/2 - pad*0.5], e1:[W/2, 0, -D/2], e2:[W/2, H, -D/2], txt:'H ' + fmt(H)}
+      ];
+    }
     function head(from, to){
       var dx = to.x - from.x, dy = to.y - from.y;
       var len = Math.sqrt(dx*dx + dy*dy) || 1;
@@ -1131,6 +1770,62 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(dm.txt, lx + 5.5, ly + ch/2 + 0.5);
+    }
+    /* 원판 지시선 라벨 — 가운데 구멍·두께 */
+    for (i = 0; i < leaders.length; i++){
+      var ld = leaders[i];
+      var L0 = P(ld.ax, ld.ay, ld.az);
+      var tx0 = clamp(L0.x + ld.dx, 2, VW - 2);
+      var ty0 = clamp(L0.y + ld.dy, 2, VH - 2);
+      ctx.beginPath();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.62);
+      ctx.lineWidth = 1;
+      ctx.moveTo(L0.x, L0.y);
+      ctx.lineTo(tx0, ty0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = hexRGBA(pal.mark, 0.9);
+      ctx.arc(L0.x, L0.y, 2.2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.font = '600 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+      var ltw = ctx.measureText(ld.txt).width;
+      var lcw = ltw + 11, lch = 16;
+      var llx = clamp(tx0 - lcw/2, 2, VW - lcw - 2);
+      var lly = clamp(ty0 - lch/2, 2, VH - lch - 2);
+      ctx.fillStyle = hexRGBA(pal.stage, 0.92);
+      rr(llx, lly, lcw, lch, 4);
+      ctx.fill();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.22);
+      ctx.lineWidth = 1;
+      rr(llx, lly, lcw, lch, 4);
+      ctx.stroke();
+      ctx.fillStyle = hexRGBA(pal.mark, 0.95);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ld.txt, llx + 5.5, lly + lch/2 + 0.5);
+    }
+    /* 제품만 보기 원판: 지름 칩을 원판 바로 아래(자리가 없으면 위)에 붙여 보여 준다 */
+    if (clientDisc){
+      var chipTxt = '지름 ' + fmt(W) + '파이';
+      ctx.font = '600 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+      var dtw = ctx.measureText(chipTxt).width;
+      var dcw = dtw + 11, dch = 16;
+      var dmx = (ox + bx0*k + ox + bx1*k)/2;
+      var dmy = (oy - by0*k) + 13 + dch/2;
+      if (dmy + dch/2 > VH - 4) dmy = (oy - by1*k) - 13 - dch/2;
+      var dlx = clamp(dmx - dcw/2, 2, VW - dcw - 2);
+      var dly = clamp(dmy - dch/2, 2, VH - dch - 2);
+      ctx.fillStyle = hexRGBA(pal.stage, 0.92);
+      rr(dlx, dly, dcw, dch, 4);
+      ctx.fill();
+      ctx.strokeStyle = hexRGBA(pal.mark, 0.22);
+      ctx.lineWidth = 1;
+      rr(dlx, dly, dcw, dch, 4);
+      ctx.stroke();
+      ctx.fillStyle = hexRGBA(pal.mark, 0.95);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(chipTxt, dlx + 5.5, dly + dch/2 + 0.5);
     }
     ctx.restore();
   }
@@ -1304,26 +1999,100 @@
     }
   }
 
+  function wireDisc(){
+    var r = $('diaRange'), n = $('diaNum');
+    if (r) r.addEventListener('input', function(){
+      setState({dia: clamp(Math.round(parseFloat(r.value) || DISC_LIMITS.dia[0]), DISC_LIMITS.dia[0], DISC_LIMITS.dia[1])});
+    });
+    if (n){
+      n.addEventListener('input', function(){
+        var v = parseInt(String(n.value).replace(/[^\d]/g, ''), 10);
+        if (isNaN(v)) return;
+        setState({dia: clamp(v, DISC_LIMITS.dia[0], DISC_LIMITS.dia[1])});
+      });
+      n.addEventListener('change', function(){ n.value = S.dia; });
+      n.addEventListener('blur', function(){ n.value = S.dia; });
+    }
+    var cr = $('cdiaRange'), cn = $('cdiaNum');
+    if (cr) cr.addEventListener('input', function(){
+      setState({cdia: clamp(Math.round(parseFloat(cr.value) || 0), 0, Math.max(S.dia - 10, 0))});
+    });
+    if (cn){
+      cn.addEventListener('input', function(){
+        var v = parseInt(String(cn.value).replace(/[^\d]/g, ''), 10);
+        if (isNaN(v)) return;
+        setState({cdia: clamp(v, 0, Math.max(S.dia - 10, 0))});
+      });
+      cn.addEventListener('change', function(){ cn.value = S.cdia; });
+      cn.addEventListener('blur', function(){ cn.value = S.cdia; });
+    }
+    var qn = $('qtyNum');
+    if (qn){
+      qn.addEventListener('input', function(){
+        var v = parseInt(String(qn.value).replace(/[^\d]/g, ''), 10);
+        if (isNaN(v)) return;
+        setState({qty: clamp(v, DISC_LIMITS.qty[0], DISC_LIMITS.qty[1])});
+      });
+      qn.addEventListener('change', function(){ qn.value = S.qty; });
+      qn.addEventListener('blur', function(){ qn.value = S.qty; });
+    }
+  }
+
   function syncUI(){
-    var model = buildParts(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket, HS);
-    var mat = MATS[S.color] || MATS.clear;
+    var model = buildParts(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket, HS, {dia:S.dia, cdia:S.cdia, qty:S.qty});
+    var isDisc = S.form === 'disc';
+    var matKey = (isDisc && S.color === 'clear') ? 'black' : S.color;
+    var mat = MATS[matKey] || MATS.clear;
     var hLim = holeLimit(S.w, S.d, S.h, S.t, S.hole);
 
     var spec = $('specTop');
-    if (spec) spec.innerHTML = '<b>' + S.w + '</b><span class="x">×</span><b>' + S.d + '</b><span class="x">×</span><b>' + S.h + '</b><span class="u">mm</span>';
+    if (spec) spec.innerHTML = isDisc
+      ? ('<b>' + S.dia + '</b><span class="u">파이</span><span class="x">×</span><b>' + S.t + '</b><span class="u">mm</span><span class="x">×</span><b>' + S.qty + '</b><span class="u">개</span>')
+      : ('<b>' + S.w + '</b><span class="x">×</span><b>' + S.d + '</b><span class="x">×</span><b>' + S.h + '</b><span class="u">mm</span>');
 
     var tag = $('stageTag');
-    if (tag) tag.textContent = FORMS[S.form].tag;
+    if (tag) tag.textContent = isDisc
+      ? (shareMode
+          ? ('원판 · ' + S.dia + '파이 · ' + S.t + 'T')
+          : ('원판 · ' + S.dia + '파이 · ' + S.t + 'T · ' + (S.cdia > 0 ? '가운데 ' + S.cdia + '파이 구멍' : '구멍 없음')))
+      : FORMS[S.form].tag;
 
     var ds = $('dockSpec');
-    if (ds) ds.textContent = S.w + ' × ' + S.d + ' × ' + S.h + ' · ' + S.t + 'T · ' + mat.short +
-      (S.form === 'step' && S.hole ? ' · Φ' + S.holeDia + '홀 ×' + S.hole : '') +
-      (S.form === 'step' && S.pocket ? ' · 단차 -' + S.pocket + 'mm' : '');
+    if (ds) ds.textContent = isDisc
+      ? (S.dia + '파이 × ' + S.t + 'mm · ' + S.qty + '개 · ' + mat.short + (S.cdia > 0 ? ' · 가운데 ' + S.cdia + '파이 구멍' : ' · 구멍 없음'))
+      : (S.w + ' × ' + S.d + ' × ' + S.h + ' · ' + S.t + 'T · ' + mat.short +
+        (S.form === 'step' && S.hole ? ' · ' + S.holeDia + '파이 홀 ×' + S.hole : '') +
+        (S.form === 'step' && S.pocket ? ' · 단차 -' + S.pocket + 'mm' : ''));
+
+    /* 원판: 뷰에는 수량과 상관없이 1개만 그린다는 표시(수량 입력·총 계산은 그대로) */
+    var badge = $('stageBadge');
+    if (badge){
+      badge.hidden = !isDisc;
+      if (isDisc) badge.textContent = shareMode ? '원판 1개만 표시' : ('원판 1개만 표시 · 수량 ' + S.qty + '개');
+    }
 
     var dt = $('dockTotals'), area = $('areaOut'), weight = $('weightOut');
     if (area) area.textContent = model.area.toFixed(2);
     if (weight) weight.textContent = model.weight.toFixed(2);
     if (dt) dt.textContent = model.area.toFixed(2) + '㎡ · ' + model.weight.toFixed(2) + 'kg';
+
+    /* 원판 선택 시: 치수 입력 전환과 원판 면적·무게 타일 */
+    var dimS = $('dimSect'), discS = $('discSect');
+    if (dimS) dimS.hidden = isDisc;
+    if (discS) discS.hidden = !isDisc;
+    var totBox = $('totalsBox'), dTot = $('discTotals');
+    if (totBox) totBox.hidden = isDisc;
+    if (dTot) dTot.hidden = !isDisc;
+    if (isDisc && model.disc){
+      var dm = model.disc;
+      var eA1 = $('discArea1'), eAA = $('discAreaAll'), eQN = $('discQtyNote'), eW1 = $('discW1'), eWA = $('discWAll'), eWK = $('discWAllKg');
+      if (eA1) eA1.textContent = grp(dm.area1, 2);
+      if (eAA) eAA.textContent = grp(dm.areaAll, 2);
+      if (eQN) eQN.textContent = '×' + dm.qty + '개';
+      if (eW1) eW1.textContent = grp(dm.weight1g, 1);
+      if (eWA) eWA.textContent = grp(dm.weightAllg, 1);
+      if (eWK) eWK.textContent = '= ' + (dm.weightAll).toFixed(2) + ' kg';
+    }
 
     var pc = $('partCount');
     if (pc) pc.textContent = model.parts.length + '종 · ' + model.pieces + '장';
@@ -1338,7 +2107,12 @@
         var sc = 26/maxDim;
         var sw = Math.max(8, Math.round(p.w*sc)), shh = Math.max(8, Math.round(p.h*sc));
         var shape;
-        if (p.sil){
+        if (p.shape === 'disc'){
+          var cxs = (sw/2).toFixed(1), cys = (shh/2).toFixed(1);
+          shape = '<svg width="' + sw + '" height="' + shh + '"><circle cx="' + cxs + '" cy="' + cys + '" r="' + Math.max(sw/2 - 0.8, 2).toFixed(1) + '"/>' +
+            (S.cdia > 0 ? '<circle class="hole" cx="' + cxs + '" cy="' + cys + '" r="' + Math.max(sw/2 * (S.cdia/S.dia), 0.8).toFixed(1) + '"/>' : '') +
+            '</svg>';
+        } else if (p.sil){
           var pts = [];
           for (var si = 0; si < p.sil.length; si++){
             pts.push((0.8 + p.sil[si][0]*(sw - 1.6)).toFixed(1) + ',' + (0.8 + p.sil[si][1]*(shh - 1.6)).toFixed(1));
@@ -1348,11 +2122,12 @@
           shape = '<svg width="' + sw + '" height="' + shh + '"><rect x="0.5" y="0.5" width="' +
             Math.max(sw - 1, 1) + '" height="' + Math.max(shh - 1, 1) + '"/></svg>';
         }
+        var dimTxt = (p.shape === 'disc') ? (fmt(p.w) + '파이 × ' + fmt(S.t) + 'T') : (fmt(p.w) + ' × ' + fmt(p.h));
         html += '<div class="cutrow">' +
           '<span class="swatch">' + shape + '</span>' +
           '<span class="cname">' + p.name + '</span>' +
           '<span class="cqty">×' + p.qty + '</span>' +
-          '<span class="cdim mono">' + fmt(p.w) + ' × ' + fmt(p.h) +
+          '<span class="cdim mono">' + dimTxt +
             (p.note ? '<i class="cdnote">' + p.note + '</i>' : '') + '</span>' +
           '</div>';
       });
@@ -1362,10 +2137,14 @@
     /* footnote */
     var fn = $('footNote');
     if (fn){
-      fn.textContent = '외경(W·D·H) 기준 · 아크릴 비중 1.19 · 톱날 여유(kerf) 미포함 · 실제 제작 치수·공차는 발주 전 최종 확인' +
-        (S.form === 'step'
-          ? ' · 계단 측판은 외곽 ' + fmt(S.d) + ' × ' + fmt(S.h) + ' 재단(실면적 2/3) · 1단 앞면과 세로 연결판은 같은 치수'
-          : '');
+      fn.textContent = isDisc
+        ? ('아크릴 비중 1.19 기준 · 두께 ' + fmt(S.t) + 'mm · 지름은 파이 표기 · ' +
+           (S.cdia > 0 ? ('가운데 ' + fmt(S.cdia) + '파이 구멍 면적 제외') : '가운데 구멍 없음') +
+           ' · 실제 제작 치수·공차는 발주 전 최종 확인')
+        : ('외경(W·D·H) 기준 · 아크릴 비중 1.19 · 톱날 여유(kerf) 미포함 · 실제 제작 치수·공차는 발주 전 최종 확인' +
+           (S.form === 'step'
+             ? ' · 계단 측판은 외곽 ' + fmt(S.d) + ' × ' + fmt(S.h) + ' 재단(실면적 2/3) · 1단 앞면과 세로 연결판은 같은 치수'
+             : ''));
     }
 
     /* segmented states */
@@ -1388,9 +2167,14 @@
     if (host){
       var cbs = host.querySelectorAll('.cbtn');
       for (var m2 = 0; m2 < cbs.length; m2++){
-        var on2 = cbs[m2].dataset.color === S.color;
+        var ck = cbs[m2].dataset.color;
+        var on2 = ck === matKey;
         cbs[m2].classList.toggle('on', on2);
         cbs[m2].setAttribute('aria-pressed', on2 ? 'true' : 'false');
+        /* 원판은 투명 대신 흑색 불투명 — 투명 칩은 쉼 */
+        var dis2 = isDisc && ck === 'clear';
+        cbs[m2].disabled = dis2;
+        cbs[m2].style.opacity = dis2 ? '0.35' : '';
       }
     }
     host = $('holeCounts');
@@ -1458,17 +2242,37 @@
       if (n && document.activeElement !== n) n.value = S[d.k];
     });
 
+    /* 원판 입력 */
+    var dR = $('diaRange'), dN = $('diaNum'), cR = $('cdiaRange'), cN = $('cdiaNum'), qN = $('qtyNum');
+    if (dR){
+      dR.value = S.dia;
+      dR.style.setProperty('--p', (((S.dia - DISC_LIMITS.dia[0])/(DISC_LIMITS.dia[1] - DISC_LIMITS.dia[0]))*100).toFixed(1) + '%');
+    }
+    if (dN && document.activeElement !== dN) dN.value = S.dia;
+    var cdMax = Math.max(S.dia - 10, 0);
+    if (cR){
+      cR.max = String(cdMax);
+      cR.value = S.cdia;
+      cR.style.setProperty('--p', ((S.cdia/(cdMax || 1))*100).toFixed(1) + '%');
+    }
+    if (cN && document.activeElement !== cN){ cN.value = S.cdia; cN.max = String(cdMax); }
+    if (qN && document.activeElement !== qN) qN.value = S.qty;
+
     /* client-only mode */
-    if (document.body) document.body.classList.toggle('client-mode', !!clientView);
+    if (document.body){
+      document.body.classList.toggle('client-mode', !!clientView);
+      document.body.classList.toggle('share-mode', !!shareMode);
+    }
     var isStandalone = (typeof window !== 'undefined' && !!window.__CLIENT_PRESET__);
     var ct = $('clientToggle');
     if (ct){
-      ct.style.display = isStandalone ? 'none' : '';
-      ct.textContent = clientView ? '편집 모드' : '제품만 보기';
+      ct.style.display = (isStandalone || shareMode) ? 'none' : '';
+      ct.textContent = clientView ? '미리보기' : '제품만 보기';
+      ct.setAttribute('title', clientView ? '미리보기로 돌아가기' : '제품만 보기로 전환');
       ct.setAttribute('aria-pressed', clientView ? 'true' : 'false');
     }
     var sb0 = $('shareBtn');
-    if (sb0 && isStandalone) sb0.style.display = 'none';
+    if (sb0 && (isStandalone || shareMode)) sb0.style.display = 'none';
 
     /* preset highlight */
     var vhost = document.querySelector('.views');
@@ -1481,7 +2285,21 @@
     }
   }
 
-  var activeView = 'iso';
+  var activeView = QVIEW ? null : 'iso';
+  /* 제품만 보기 ↔ 미리보기 전환 */
+  function setClientView(on){
+    if (shareMode) on = true;   /* 거래처 공유 화면은 제품만 보기로 고정 */
+    clientView = !!on;
+    try { localStorage.setItem(KEY_CLIENT, clientView ? '1' : '0'); } catch(e){}
+    if (clientView){
+      /* 재단(CUT) 탭에서 들어와도 제품만 보기에는 미리보기 3D를 보여 주고, 돌아오면 미리보기 탭으로 복귀한다 */
+      var ptab = document.querySelector('.tabs .tab[data-tab="preview"]');
+      if (ptab && !ptab.classList.contains('on')) ptab.click();
+    }
+    syncUI();
+    requestRender();
+    setTimeout(function(){ fitCanvas(); render(); }, 40);
+  }
   function setState(patch){
     var changed = false;
     Object.keys(patch).forEach(function(k){
@@ -1501,6 +2319,21 @@
     if (S.pocket > maxPk2){
       S.pocket = maxPk2;
       try { localStorage.setItem(KEY.pocket, String(maxPk2)); } catch(e){}
+    }
+    /* 원판: 가운데 구멍 지름은 원판 지름 - 10 이내로 다듬기 */
+    var cdMax2 = Math.max(S.dia - 10, 0);
+    if (S.cdia > cdMax2){
+      S.cdia = cdMax2;
+      try { localStorage.setItem(KEY.cdia, String(cdMax2)); } catch(e){}
+    }
+    if (S.cdia < 0){
+      S.cdia = 0;
+      try { localStorage.setItem(KEY.cdia, '0'); } catch(e){}
+    }
+    /* 원판은 투명 재질 대신 흑색 불투명 — 원판에서 투명을 고르거나 투명 상태로 원판에 들어오면 흑색으로 */
+    if (S.form === 'disc' && S.color === 'clear'){
+      S.color = 'black';
+      try { localStorage.setItem(KEY.color, 'black'); } catch(e){}
     }
     syncUI();
     requestRender();
@@ -1596,68 +2429,162 @@
     if (zo) zo.addEventListener('click', function(){ view.zoom = clamp(view.zoom/1.22, 0.55, 2.6); requestRender(); });
 
     var ct = $('clientToggle');
-    if (ct) ct.addEventListener('click', function(){
-      clientView = !clientView;
-      try { localStorage.setItem(KEY_CLIENT, clientView ? '1' : '0'); } catch(e){}
-      syncUI();
-      setTimeout(function(){ fitCanvas(); render(); }, 40);
-    });
+    if (ct) ct.addEventListener('click', function(){ setClientView(!clientView); });
 
     function buildClientHTML(){
       var st = document.querySelector('style');
       var scEl = document.scripts && document.scripts[0];
       var stageEl = document.querySelector('.stage');
-      var topEl = document.querySelector('.top');
-      if (!st || !scEl || !stageEl || !topEl) return '';
+      if (!st || !scEl || !stageEl) return '';
+      var r3 = function(v){ return Math.round(v*1000)/1000; };
       var preset = JSON.stringify({
         form:S.form, w:S.w, d:S.d, h:S.h, t:S.t, color:S.color, hole:S.hole, holeDia:S.holeDia, pocket:S.pocket,
-        holeGap:HS.gap, holeSide:HS.side, holeFB:HS.fb
+        holeGap:HS.gap, holeSide:HS.side, holeFB:HS.fb, dia:S.dia, cdia:S.cdia, qty:S.qty,
+        yaw:r3(view.yaw), elev:r3(view.elev), zoom:r3(view.zoom)
       });
+      var ttl = (S.form === 'disc')
+        ? (S.dia + '파이 ' + S.t + 'T' + (S.cdia > 0 ? ' 가운데 ' + S.cdia + '파이' : ''))
+        : (S.w + '×' + S.d + '×' + S.h);
+      /* 거래처 전용 단독 파일: 3D 스테이지만 담는다(입력칸·수량·공유/미리보기 버튼 없음) */
       return '<!doctype html><html lang="ko" data-wide><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-        '<title>세종아크릴 3D 미리보기 (' + S.w + '×' + S.d + '×' + S.h + ')</title>' +
-        '<style>' + st.textContent + '</style></head><body class="client-mode">' +
-        '<div class="sheet">' + topEl.outerHTML + '<main class="grid">' + stageEl.outerHTML + '</main></div>' +
+        '<title>세종아크릴 3D 미리보기 (' + ttl + ')</title>' +
+        '<style>' + st.textContent + '</style></head><body class="client-mode share-mode">' +
+        '<div class="sheet"><main class="grid">' + stageEl.outerHTML + '</main></div>' +
         '\x3cscript>window.__CLIENT_PRESET__=' + preset + ';\x3c/script>' +
         '\x3cscript>' + scEl.textContent + '\x3c/script></body></html>';
     }
 
+    /* 현재 각도·확대 그대로 고해상도 PNG(긴 변 약 2000px) — 화면 캔버스 대신 임시 캔버스에 같은 render()를
+       한 번 더 그린 뒤 원래 캔버스로 돌아온다. */
+    function captureAnglePNG(){
+      if (!cv || !ctx || !cv.getBoundingClientRect) return '';
+      var rect = cv.getBoundingClientRect();
+      var cssW = Math.max(rect.width || VW, 10), cssH = Math.max(rect.height || VH, 10);
+      var scale = clamp(2000 / Math.max(cssW, cssH), 2, 5);
+      var off = document.createElement('canvas');
+      off.width = Math.round(cssW * scale);
+      off.height = Math.round(cssH * scale);
+      var octx = off.getContext ? off.getContext('2d') : null;
+      if (!octx) return '';
+      var prevCtx = ctx, prevW = VW, prevH = VH;
+      ctx = octx; VW = cssW; VH = cssH;
+      try {
+        if (ctx.setTransform) ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        render();
+      } catch(e){}
+      ctx = prevCtx; VW = prevW; VH = prevH;
+      try {
+        if (ctx.setTransform) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        render();
+      } catch(e2){}
+      /* 화면처럼 배경(스테이지 색)을 깔고 합쳐서 불투명 PNG로 내려받는다 */
+      try {
+        var out = document.createElement('canvas');
+        out.width = off.width; out.height = off.height;
+        var bctx = out.getContext('2d');
+        bctx.fillStyle = palette().stage;
+        bctx.fillRect(0, 0, out.width, out.height);
+        bctx.drawImage(off, 0, 0);
+        return out.toDataURL('image/png');
+      } catch(e3){ return ''; }
+    }
+
     function buildShareURL(){
-      var p = [
-        'f=' + encodeURIComponent(S.form),
-        'w=' + S.w, 'd=' + S.d, 'h=' + S.h, 't=' + S.t,
-        'c=' + encodeURIComponent(S.color),
-        'hc=' + S.hole, 'hd=' + S.holeDia, 'pd=' + S.pocket
-      ];
-      if (HS.gap !== null) p.push('hg=' + HS.gap);
-      if (HS.side !== null) p.push('hs=' + HS.side);
-      if (HS.fb !== null) p.push('hf=' + HS.fb);
+      var shareColor = (S.form === 'disc' && S.color === 'clear') ? 'black' : S.color;
+      var p = ['f=' + encodeURIComponent(S.form)];
+      if (S.form === 'disc'){
+        p.push('dia=' + S.dia, 'cd=' + S.cdia, 'qn=' + S.qty, 't=' + S.t, 'c=' + encodeURIComponent(shareColor));
+      } else {
+        p.push('w=' + S.w, 'd=' + S.d, 'h=' + S.h, 't=' + S.t, 'c=' + encodeURIComponent(shareColor),
+               'hc=' + S.hole, 'hd=' + S.holeDia, 'pd=' + S.pocket);
+        if (HS.gap !== null) p.push('hg=' + HS.gap);
+        if (HS.side !== null) p.push('hs=' + HS.side);
+        if (HS.fb !== null) p.push('hf=' + HS.fb);
+      }
+      /* 현재 시점(각도·확대)까지 담아 거래처가 열 때 같은 화면으로 보이게 한다 */
+      var r3 = function(v){ return Math.round(v*1000)/1000; };
+      p.push('mode=client');
+      p.push('yaw=' + r3(view.yaw), 'pitch=' + r3(view.elev), 'zoom=' + r3(view.zoom));
       return 'https://methlic.github.io/sejong-3d/?' + p.join('&');
     }
 
-    var sb = $('shareBtn'), sm = $('shareModal'), sc = $('shareCloseBtn'), sp = $('sharePngBtn'), sh = $('shareHtmlBtn');
-    var slt = $('shareLinkText'), sclb = $('shareChatLinkBtn');
+    var sb = $('shareBtn'), sm = $('shareModal'), sc = $('shareCloseBtn'), sp = $('sharePngBtn');
+    var slt = $('shareLinkText'), shtml = $('shareHtmlBtn'), scopy = $('shareCopyBtn'), scmsg = $('shareCopyMsg');
+    var htmlBlobUrl = null;
     if (sb && sm) sb.addEventListener('click', function(){
       var shareUrl = buildShareURL();
       if (slt) slt.textContent = shareUrl;
-      if (sclb) sclb.href = 'prompt:아크릴 3D 미리보기 현재 치수의 카톡 공유 웹 링크(' + shareUrl + ')를 채팅으로 보내 주세요.';
+      if (scmsg) scmsg.textContent = '';
+      /* ② 현재 각도 고해상도 PNG */
       if (sp && cv && cv.toDataURL){
         try {
-          sp.href = cv.toDataURL('image/png');
-          sp.download = '세종아크릴_' + S.w + 'x' + S.d + 'x' + S.h + '.png';
+          var png = captureAnglePNG();
+          if (!png) png = cv.toDataURL('image/png');
+          sp.href = png;
+          sp.download = (S.form === 'disc')
+            ? ('세종아크릴_' + S.dia + '파이_' + S.t + 'T.png')
+            : ('세종아크릴_' + S.w + 'x' + S.d + 'x' + S.h + '.png');
         } catch(e){}
       }
-      if (sh){
+      /* ③ 현재 치수가 박힌 단독 HTML 파일 (blob URL → <a download>) */
+      if (shtml){
         try {
-          var htmlStr = buildClientHTML();
-          sh.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlStr);
-          sh.download = '세종아크릴_3D_' + S.w + 'x' + S.d + 'x' + S.h + '.html';
-        } catch(e){}
+          var standalone = buildClientHTML();
+          if (standalone){
+            if (htmlBlobUrl){ try { URL.revokeObjectURL(htmlBlobUrl); } catch(e0){} }
+            htmlBlobUrl = URL.createObjectURL(new Blob([standalone], {type:'text/html;charset=utf-8'}));
+            shtml.href = htmlBlobUrl;
+            shtml.download = (S.form === 'disc')
+              ? ('세종아크릴_' + S.dia + '파이_' + S.t + 'T_3D뷰어.html')
+              : ('세종아크릴_' + S.w + 'x' + S.d + 'x' + S.h + '_3D뷰어.html');
+          }
+        } catch(e1){}
       }
       sm.classList.add('open');
     });
+    /* ① 현재 치수 전체 링크 복사 — 클립보드 API가 막혀 있으면 선택+execCommand, 그것도 안 되면 링크 글자를 선택해 준다 */
+    function copyShareLink(){
+      var url = buildShareURL();
+      if (slt) slt.textContent = url;
+      function done(ok){
+        if (scmsg) scmsg.textContent = ok ? '전체 링크를 복사했습니다.' : '링크 글자를 선택했어요. 길게 눌러 복사해 주세요.';
+      }
+      function fallback(){
+        var ok = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = url; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px';
+          document.body.appendChild(ta);
+          ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0, url.length);
+          ok = !!(document.execCommand && document.execCommand('copy'));
+          document.body.removeChild(ta);
+        } catch(e){ ok = false; }
+        if (!ok && slt){
+          try {
+            var rng = document.createRange(); rng.selectNodeContents(slt);
+            var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+          } catch(e2){}
+        }
+        done(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        try {
+          navigator.clipboard.writeText(url).then(function(){ done(true); }, fallback);
+          return;
+        } catch(e3){}
+      }
+      fallback();
+    }
+    if (scopy) scopy.addEventListener('click', copyShareLink);
     if (sc && sm) sc.addEventListener('click', function(){ sm.classList.remove('open'); });
     if (sm) sm.addEventListener('click', function(e){ if (e.target === sm) sm.classList.remove('open'); });
+
+    SHARE.url = buildShareURL;
+    SHARE.html = buildClientHTML;
+    SHARE.png = captureAnglePNG;
+    SHARE.copy = copyShareLink;
 
     var vhost = document.querySelector('.views');
     if (vhost) vhost.addEventListener('click', function(e){
@@ -1702,6 +2629,7 @@
   wireDims();
   wireHoleDia();
   wireHoleSpacings();
+  wireDisc();
   wireCanvas();
   wireButtons();
   wireResize();
@@ -1713,8 +2641,1242 @@
   setTimeout(function(){ fitCanvas(); render(); }, 320);
 
   /* test / maintenance hook */
-  window.__sejong = {S:S, view:view, set:setState, build:buildParts, render:render, goView:goView,
-                     fmt:fmt, holeLimit:holeLimit, VIEWS:VIEWS};
+  window.__sejong = {S:S, HS:HS, view:view, set:setState, build:buildParts, render:render, goView:goView,
+                     fmt:fmt, holeLimit:holeLimit, VIEWS:VIEWS, fit:fitCanvas, request:requestRender,
+                     share:SHARE,
+                     client:{ get:function(){ return clientView; }, set:setClientView }};
+})();
+</script>
+
+<script>
+/* ===== 아크릴 재단 최적화 — 원장 배치 계산 · 3D 미리보기 연동 ===== */
+(function(){
+  'use strict';
+  var API = window.__sejong || {};
+  if (!document.getElementById('paneCut') || !document.getElementById('partRows')) return;
+
+  /* ---------------------------------------------------------------- helpers */
+  function $(id){ return document.getElementById(id); }
+  function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+  function ri(v, d){ var n = Math.round(parseFloat(v)); return isFinite(n) ? n : d; }
+  function comm(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function m2(a){ return (a/1e6).toFixed(2); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ---------------------------------------------------------------- storage */
+  var SK = {
+    preset:'sejongcut.preset', w:'sejongcut.sheetW', h:'sejongcut.sheetH',
+    kerf:'sejongcut.kerf', margin:'sejongcut.margin', limit:'sejongcut.limit',
+    mode:'sejongcut.mode', order:'sejongcut.order', part:'sejongcut.part.', tab:'sejongcut.tab'
+  };
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+  /* ---------------------------------------------------------------- presets */
+  var PRESETS = [
+    {k:'1220x2440', w:1220, h:2440, l:'1220×2440', s:'4×8'},
+    {k:'1000x2000', w:1000, h:2000, l:'1000×2000', s:'3×6'},
+    {k:'1220x1830', w:1220, h:1830, l:'1220×1830', s:'4×6'},
+    {k:'1500x3000', w:1500, h:3000, l:'1500×3000', s:'대판'},
+    {k:'2000x3000', w:2000, h:3000, l:'2000×3000', s:'특대'},
+    {k:'custom', w:null, h:null, l:'직접 입력', s:'아래 칸 수정'}
+  ];
+  var MODES = [
+    {k:'auto', l:'자동', s:'가장 좋은 배치'},
+    {k:'straight', l:'직선 재단', s:'판넬쏘·테이블쏘'},
+    {k:'free', l:'자유 배치', s:'CNC·레이저'}
+  ];
+  var ENGNAME = {guillotine:'직선 재단', maxrects:'자유 배치', shelf:'줄맞춤 배치'};
+  var SAMPLE = [
+    {name:'전면판', w:800, h:500, qty:2},
+    {name:'측면판', w:500, h:350, qty:4},
+    {name:'선반', w:760, h:300, qty:3},
+    {name:'문짝', w:390, h:480, qty:2}
+  ];
+
+  var CUT = {
+    preset:'1220x2440', w:1220, h:2440, kerf:3, margin:5, limit:0, mode:'auto',
+    parts:[], uid:1, last:null, src:'', tab:'preview'
+  };
+
+  function uid(){ return 'p' + (CUT.uid++); }
+  function presetFor(w,h){
+    for (var i = 0; i < PRESETS.length; i++){
+      if (PRESETS[i].w === w && PRESETS[i].h === h) return PRESETS[i].k;
+    }
+    return 'custom';
+  }
+
+  /* ---------------------------------------------------------------- 3D 연동 */
+  function partsFrom3D(){
+    if (typeof API.build !== 'function' || !API.S) return null;
+    var S = API.S, model;
+    try {
+      model = API.build(S.form, S.w, S.d, S.h, S.t, S.hole, S.holeDia, S.pocket,
+                        API.HS || {gap:null, side:null, fb:null},
+                        {dia:S.dia, cdia:S.cdia, qty:S.qty});
+    } catch(e){ return null; }
+    if (!model || !model.parts || !model.parts.length) return null;
+    var out = [], seen = {};
+    for (var i = 0; i < model.parts.length; i++){
+      var p = model.parts[i];
+      var w = Math.round(p.w), h = Math.round(p.h), q = Math.max(1, Math.round(p.qty));
+      if (!(w > 0) || !(h > 0)) continue;
+      var key = p.name + '|' + w + '|' + h + '|' + q;
+      if (seen[key]){ seen[key].qty += q; continue; }
+      var it = {uid:uid(), name:String(p.name), w:w, h:h, qty:q, rot:true};
+      seen[key] = it;
+      out.push(it);
+    }
+    return out.length ? out : null;
+  }
+
+  /* ---------------------------------------------------------------- state */
+  function init(){
+    CUT.w = clamp(ri(lsGet(SK.w), 1220), 100, 6000);
+    CUT.h = clamp(ri(lsGet(SK.h), 2440), 100, 6000);
+    CUT.kerf = clamp(ri(lsGet(SK.kerf), 3), 0, 20);
+    CUT.margin = clamp(ri(lsGet(SK.margin), 5), 0, 100);
+    CUT.limit = clamp(ri(lsGet(SK.limit), 0), 0, 50);
+    var md = lsGet(SK.mode);
+    if (md === 'straight' || md === 'free' || md === 'auto') CUT.mode = md;
+
+    var order = lsGet(SK.order);
+    if (order === null){
+      var d3 = partsFrom3D();
+      if (d3){ CUT.parts = d3; CUT.src = '3d'; }
+      else {
+        CUT.parts = SAMPLE.map(function(s){ return {uid:uid(), name:s.name, w:s.w, h:s.h, qty:s.qty, rot:true}; });
+        CUT.src = 'sample';
+      }
+    } else {
+      CUT.parts = [];
+      order.split(',').forEach(function(k){
+        if (!k) return;
+        var raw = lsGet(SK.part + k), p = null;
+        if (raw){ try { p = JSON.parse(raw); } catch(e){ p = null; } }
+        if (!p) return;
+        CUT.parts.push({
+          uid:k,
+          name:String(p.name == null ? '부품' : p.name).slice(0, 24),
+          w:clamp(ri(p.w, 300), 1, 6000),
+          h:clamp(ri(p.h, 200), 1, 6000),
+          qty:clamp(ri(p.qty, 1), 1, 999),
+          rot:p.rot !== false
+        });
+        var n = parseInt(String(k).replace(/[^0-9]/g, ''), 10) || 0;
+        if (n >= CUT.uid) CUT.uid = n + 1;
+      });
+      CUT.src = 'saved';
+    }
+    CUT.preset = presetFor(CUT.w, CUT.h);
+    if (CUT.preset !== 'custom') lsSet(SK.preset, CUT.preset);
+  }
+
+  function savePart(p){
+    lsSet(SK.part + p.uid, JSON.stringify({name:p.name, w:p.w, h:p.h, qty:p.qty, rot:p.rot}));
+  }
+  function saveOrder(){
+    var ids = [];
+    for (var i = 0; i < CUT.parts.length; i++) ids.push(CUT.parts[i].uid);
+    lsSet(SK.order, ids.join(','));
+  }
+  function findPart(id){
+    for (var i = 0; i < CUT.parts.length; i++) if (CUT.parts[i].uid === id) return CUT.parts[i];
+    return null;
+  }
+
+  /* ================================================================ ENGINE */
+  function expand(){
+    var out = [];
+    for (var i = 0; i < CUT.parts.length; i++){
+      var p = CUT.parts[i];
+      var n = clamp(Math.round(p.qty) || 0, 0, 999);
+      var w = Math.max(1, Math.round(p.w)), h = Math.max(1, Math.round(p.h));
+      for (var c = 0; c < n; c++) out.push({uid:p.uid, name:p.name, w:w, h:h, rot:!!p.rot});
+    }
+    return out;
+  }
+
+  function orients(it){
+    if (!it.rot || it.w === it.h) return [[it.w, it.h]];
+    return [[it.w, it.h], [it.h, it.w]];
+  }
+  function sortArea(list){
+    return list.slice().sort(function(a,b){
+      var am = Math.max(a.w,a.h), bm = Math.max(b.w,b.h);
+      if (bm !== am) return bm - am;
+      var as = Math.min(a.w,a.h), bs = Math.min(b.w,b.h);
+      if (bs !== as) return bs - as;
+      return b.w*b.h - a.w*a.h;
+    });
+  }
+  function sortTall(list){
+    return list.slice().sort(function(a,b){ return b.h - a.h || b.w - a.w; });
+  }
+  function sortWide(list){
+    return list.slice().sort(function(a,b){ return b.w - a.w || b.h - a.h; });
+  }
+  function sortShelf(list){
+    return list.slice().sort(function(a,b){
+      var ah = a.rot ? Math.min(a.w,a.h) : a.h;
+      var bh = b.rot ? Math.min(b.w,b.h) : b.h;
+      if (bh !== ah) return bh - ah;
+      return b.w*b.h - a.w*a.h;
+    });
+  }
+  function rngMake(seed){
+    var s = (seed | 0) || 0x9e3779b9;
+    return function(){
+      s ^= s << 13; s |= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s |= 0;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(list, rng){
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function newSheet(W,H){
+    return {W:W, H:H, items:[], free:[{x:0, y:0, w:W, h:H}], shelves:[]};
+  }
+  function betterCand(c, b, score){
+    if (!b) return true;
+    if (score === 'short'){
+      if (c.ss < b.ss - 1e-6) return true;
+      if (c.ss > b.ss + 1e-6) return false;
+      return c.ls < b.ls - 1e-6;
+    }
+    if (c.af < b.af - 1e-6) return true;
+    if (c.af > b.af + 1e-6) return false;
+    return c.ss < b.ss - 1e-6;
+  }
+
+  /* 직선 재단(기욜로틴): 남은 판을 수직·수평 절단으로만 나눈다 */
+  function gPlace(sh, it, kerf, score, split){
+    var best = null, bi = -1, i, o;
+    for (i = 0; i < sh.free.length; i++){
+      var f = sh.free[i], opts = orients(it);
+      for (o = 0; o < opts.length; o++){
+        var w = opts[o][0], h = opts[o][1];
+        if (w > f.w + 1e-6 || h > f.h + 1e-6) continue;
+        var cand = {
+          af:f.w*f.h - w*h, ss:Math.min(f.w - w, f.h - h), ls:Math.max(f.w - w, f.h - h),
+          w:w, h:h, rot:(w !== it.w), f:f
+        };
+        if (betterCand(cand, best, score)){ best = cand; bi = i; }
+      }
+    }
+    if (!best) return false;
+    var r = best.f, bw = best.w, bh = best.h;
+    sh.free.splice(bi, 1);
+    sh.items.push({uid:it.uid, name:it.name, w:bw, h:bh, rot:best.rot, x:r.x, y:r.y});
+    var rw = r.w - bw - kerf, rh = r.h - bh - kerf;
+    if (rw > 0.5 && rh > 0.5){
+      var useA;
+      if (split === 'max') useA = (r.w * rh) >= (rw * r.h);
+      else useA = (r.w - bw) >= (r.h - bh);
+      if (useA){
+        sh.free.push({x:r.x + bw + kerf, y:r.y, w:rw, h:bh});
+        sh.free.push({x:r.x, y:r.y + bh + kerf, w:r.w, h:rh});
+      } else {
+        sh.free.push({x:r.x + bw + kerf, y:r.y, w:rw, h:r.h});
+        sh.free.push({x:r.x, y:r.y + bh + kerf, w:bw, h:rh});
+      }
+    } else if (rw > 0.5){
+      sh.free.push({x:r.x + bw + kerf, y:r.y, w:rw, h:r.h});
+    } else if (rh > 0.5){
+      sh.free.push({x:r.x, y:r.y + bh + kerf, w:r.w, h:rh});
+    }
+    if (sh.free.length > 160){
+      sh.free.sort(function(a,b){ return b.w*b.h - a.w*a.h; });
+      sh.free.length = 160;
+    }
+    return true;
+  }
+
+  /* 자유 배치(MaxRects): 남은 최대 사각형에 가장 꼭 맞는 자리부터 */
+  function intersects(a,b){
+    return !(a.x >= b.x + b.w - 1e-6 || a.x + a.w <= b.x + 1e-6 ||
+             a.y >= b.y + b.h - 1e-6 || a.y + a.h <= b.y + 1e-6);
+  }
+  function contains(a,b){
+    return a.x <= b.x + 1e-6 && a.y <= b.y + 1e-6 &&
+           a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6;
+  }
+  function mPlace(sh, it, kerf, score){
+    var best = null, bi = -1, i, o;
+    for (i = 0; i < sh.free.length; i++){
+      var f = sh.free[i], opts = orients(it);
+      for (o = 0; o < opts.length; o++){
+        var w = opts[o][0], h = opts[o][1];
+        if (w > f.w + 1e-6 || h > f.h + 1e-6) continue;
+        var cand = {
+          af:f.w*f.h - w*h, ss:Math.min(f.w - w, f.h - h), ls:Math.max(f.w - w, f.h - h),
+          w:w, h:h, rot:(w !== it.w), f:f
+        };
+        if (betterCand(cand, best, score)){ best = cand; bi = i; }
+      }
+    }
+    if (!best) return false;
+    var r = best.f, bw = best.w, bh = best.h;
+    sh.items.push({uid:it.uid, name:it.name, w:bw, h:bh, rot:best.rot, x:r.x, y:r.y});
+    var u = {x:r.x, y:r.y, w:Math.min(bw + kerf, r.w), h:Math.min(bh + kerf, r.h)};
+    var nf = [], j;
+    for (j = 0; j < sh.free.length; j++){
+      var f2 = sh.free[j];
+      if (!intersects(f2, u)){ nf.push(f2); continue; }
+      if (u.x > f2.x + 1e-6) nf.push({x:f2.x, y:f2.y, w:u.x - f2.x, h:f2.h});
+      if (u.x + u.w < f2.x + f2.w - 1e-6) nf.push({x:u.x + u.w, y:f2.y, w:f2.x + f2.w - (u.x + u.w), h:f2.h});
+      if (u.y > f2.y + 1e-6) nf.push({x:f2.x, y:f2.y, w:f2.w, h:u.y - f2.y});
+      if (u.y + u.h < f2.y + f2.h - 1e-6) nf.push({x:f2.x, y:u.y + u.h, w:f2.w, h:f2.y + f2.h - (u.y + u.h)});
+    }
+    var keep = [];
+    for (i = 0; i < nf.length; i++){
+      var dead = false;
+      for (j = 0; j < nf.length; j++){
+        if (i === j) continue;
+        if (!contains(nf[j], nf[i])) continue;
+        var ai = nf[i].w*nf[i].h, aj = nf[j].w*nf[j].h;
+        if (ai < aj - 1e-6 || (Math.abs(ai - aj) <= 1e-6 && j < i)){ dead = true; break; }
+      }
+      if (!dead) keep.push(nf[i]);
+    }
+    sh.free = keep.length ? keep : nf;
+    if (sh.free.length > 200){
+      sh.free.sort(function(a,b){ return b.w*b.h - a.w*a.h; });
+      sh.free.length = 200;
+    }
+    return true;
+  }
+
+  /* 줄맞춤(Shelf): 같은 높이 부품을 한 줄로 — 테이블쏘 반복 재단에 유리 */
+  function sPlace(sh, it, kerf){
+    var i, o, opts;
+    for (i = 0; i < sh.shelves.length; i++){
+      var sl = sh.shelves[i];
+      opts = orients(it);
+      for (o = 0; o < opts.length; o++){
+        var w = opts[o][0], h = opts[o][1];
+        if (h > sl.h + 1e-6) continue;
+        if (sl.x + w > sh.W + 1e-6) continue;
+        sh.items.push({uid:it.uid, name:it.name, w:w, h:h, rot:(w !== it.w), x:sl.x, y:sl.y});
+        sl.x += w + kerf;
+        return true;
+      }
+    }
+    var last = sh.shelves[sh.shelves.length - 1];
+    var y = last ? (last.y + last.h + kerf) : 0;
+    if (y > sh.H - 1e-6) return false;
+    var room = sh.H - y, pick = null;
+    opts = orients(it);
+    for (o = 0; o < opts.length; o++){
+      var w2 = opts[o][0], h2 = opts[o][1];
+      if (h2 > room + 1e-6 || w2 > sh.W + 1e-6) continue;
+      if (!pick || h2 < pick[1]) pick = [w2, h2, o];
+    }
+    if (!pick) return false;
+    sh.shelves.push({x:pick[0] + kerf, y:y, h:pick[1]});
+    sh.items.push({uid:it.uid, name:it.name, w:pick[0], h:pick[1], rot:(pick[0] !== it.w), x:0, y:y});
+    return true;
+  }
+
+  function runEngine(engine, order, W, H, kerf, limit, score, split){
+    var sheets = [], unplaced = [], i, s;
+    var maxSheets = limit > 0 ? limit : 80;
+    for (i = 0; i < order.length; i++){
+      var it = order[i], done = false;
+      for (s = 0; s < sheets.length && !done; s++){
+        var sh0 = sheets[s];
+        if (engine === 'guillotine') done = gPlace(sh0, it, kerf, score, split);
+        else if (engine === 'maxrects') done = mPlace(sh0, it, kerf, score);
+        else done = sPlace(sh0, it, kerf);
+      }
+      if (!done && sheets.length < maxSheets){
+        var ns = newSheet(W, H);
+        if (engine === 'guillotine') done = gPlace(ns, it, kerf, score, split);
+        else if (engine === 'maxrects') done = mPlace(ns, it, kerf, score);
+        else done = sPlace(ns, it, kerf);
+        if (done) sheets.push(ns);
+      }
+      if (!done) unplaced.push({name:it.name, w:it.w, h:it.h});
+    }
+    for (s = 0; s < sheets.length; s++){
+      var sh = sheets[s];
+      if (engine === 'shelf'){
+        var oc = [], lastSl = sh.shelves[sh.shelves.length - 1], z;
+        for (z = 0; z < sh.shelves.length; z++){
+          var sl = sh.shelves[z];
+          if (sl.x < sh.W - 0.5) oc.push({x:sl.x, y:sl.y, w:sh.W - sl.x, h:sl.h});
+        }
+        var yb = lastSl ? lastSl.y + lastSl.h + kerf : 0;
+        if (yb < sh.H - 0.5) oc.push({x:0, y:yb, w:sh.W, h:sh.H - yb});
+        sh.off = oc;
+      } else {
+        sh.off = sh.free.slice();
+      }
+    }
+    return {engine:engine, sheets:sheets, unplaced:unplaced};
+  }
+
+  function metrics(res, sheetArea, totalQty){
+    var placedArea = 0, count = 0;
+    for (var s = 0; s < res.sheets.length; s++){
+      var items = res.sheets[s].items;
+      for (var i = 0; i < items.length; i++){ placedArea += items[i].w * items[i].h; count++; }
+    }
+    return {
+      placedArea:placedArea, count:count, sheets:res.sheets.length,
+      waste:res.sheets.length * sheetArea - placedArea,
+      unplaced:res.unplaced.length, total:totalQty
+    };
+  }
+  function better(a, b){
+    if (a.metrics.unplaced !== b.metrics.unplaced) return a.metrics.unplaced < b.metrics.unplaced;
+    if (a.metrics.sheets !== b.metrics.sheets) return a.metrics.sheets < b.metrics.sheets;
+    return a.metrics.waste < b.metrics.waste - 1e-6;
+  }
+
+  function combosFor(engines){
+    var out = [];
+    for (var e = 0; e < engines.length; e++){
+      if (engines[e] === 'guillotine'){
+        out.push(['guillotine', 'area', 'long']);
+        out.push(['guillotine', 'area', 'max']);
+        out.push(['guillotine', 'short', 'long']);
+        out.push(['guillotine', 'short', 'max']);
+      } else if (engines[e] === 'maxrects'){
+        out.push(['maxrects', 'short', 'long']);
+        out.push(['maxrects', 'area', 'long']);
+      } else {
+        out.push(['shelf', 'short', 'long']);
+      }
+    }
+    return out;
+  }
+
+  /* 여러 정렬·점수·절단 규칙으로 시작해, 고정 시드로 순서를 흔들어 가며 더 좋은 배치를 찾는다 */
+  function perturbed(list, rng, n){
+    var b = list.slice(), k = 1 + Math.floor(rng() * 3), i, x, y, t;
+    for (i = 0; i < k; i++){
+      x = Math.floor(rng() * n);
+      y = Math.floor(rng() * n);
+      t = b[x]; b[x] = b[y]; b[y] = t;
+    }
+    return b;
+  }
+  function plan(engines, items, W, H, kerf, limit, thorough){
+    var n = items.length, best = null, bestOrder = null, bestCombo = null, evals = 0;
+    var budget = clamp(Math.round(16000 / Math.max(n, 1)), 40, 400);
+    if (thorough) budget = clamp(budget * 3, 60, 1200);
+    var combos = combosFor(engines);
+    var rng = rngMake(0x51ed + n * 7919 + W * 31 + H * 17 + CUT.kerf * 7 + CUT.limit * 13 +
+                      (CUT.mode === 'free' ? 5 : CUT.mode === 'straight' ? 3 : 0));
+    function consider(order, combo){
+      evals++;
+      var r = runEngine(combo[0], order, W, H, kerf, limit, combo[1], combo[2]);
+      r.metrics = metrics(r, CUT.w * CUT.h, n);
+      if (!best || better(r, best)){ best = r; bestOrder = order; bestCombo = combo; }
+    }
+    var det = [sortArea(items), sortTall(items), sortWide(items), sortShelf(items)];
+    var i, d;
+    for (i = 0; i < combos.length; i++){
+      for (d = 0; d < det.length; d++){
+        if (evals >= budget) break;
+        consider(det[d], combos[i]);
+      }
+      if (evals >= budget) break;
+    }
+    var tries = 0;
+    while (evals < budget){
+      var order = (!bestOrder || (tries % 5) === 0) ? shuffled(items, rng) : perturbed(bestOrder, rng, n);
+      var combo = (tries % 3 === 0) ? combos[Math.floor(rng() * combos.length)] : bestCombo;
+      consider(order, combo);
+      tries++;
+    }
+    return best;
+  }
+
+  function optimize(thorough){
+    var items = expand();
+    if (!items.length) return {error:'empty'};
+    var W = CUT.w, H = CUT.h;
+    var innerW = W - 2*CUT.margin, innerH = H - 2*CUT.margin;
+    if (innerW < 30 || innerH < 30) return {error:'margin'};
+    var engines = CUT.mode === 'straight' ? ['guillotine']
+                : CUT.mode === 'free' ? ['maxrects']
+                : ['guillotine', 'maxrects', 'shelf'];
+    return plan(engines, items, innerW, innerH, CUT.kerf, CUT.limit, thorough);
+  }
+  /* ============================================================ ENGINE END */
+
+  /* ---------------------------------------------------------------- render */
+  function tile(label, v, unit, sub, pri){
+    return '<div class="rtile' + (pri ? ' pri' : '') + '"><span>' + label + '</span>' +
+      '<div class="rv"><b>' + v + '</b><i>' + unit + '</i></div>' +
+      (sub ? '<span class="rsub">' + sub + '</span>' : '') + '</div>';
+  }
+  function engineLabel(res){
+    if (CUT.mode === 'straight') return '직선 재단 · 판넬쏘·테이블쏘로 자를 수 있는 배치';
+    if (CUT.mode === 'free') return '자유 배치 · CNC·레이저';
+    return '자동 · ' + (ENGNAME[res.engine] || '') + ' 배치를 골랐습니다';
+  }
+  function ovRatio(a, b){
+    var x0 = Math.max(a.x, b.x), y0 = Math.max(a.y, b.y);
+    var x1 = Math.min(a.x + a.w, b.x + b.w), y1 = Math.min(a.y + a.h, b.y + b.h);
+    if (x1 <= x0 || y1 <= y0) return 0;
+    var small = Math.min(a.w*a.h, b.w*b.h) || 1;
+    return (x1 - x0)*(y1 - y0) / small;
+  }
+  function usefulOffcuts(rects, W, H){
+    var MIN = 100, out = [], list = [], i;
+    for (i = 0; i < rects.length; i++){
+      var r = rects[i];
+      if (r.w >= MIN && r.h >= MIN && r.w <= W + 1 && r.h <= H + 1) list.push(r);
+    }
+    list.sort(function(a,b){ return b.w*b.h - a.w*a.h; });
+    for (i = 0; i < list.length && out.length < 4; i++){
+      var ok = true;
+      for (var j = 0; j < out.length; j++){
+        if (ovRatio(list[i], out[j]) > 0.35){ ok = false; break; }
+      }
+      if (ok) out.push({w:list[i].w, h:list[i].h, x:list[i].x, y:list[i].y});
+    }
+    return out;
+  }
+
+  function boardSVG(sh, no){
+    var W = CUT.w, H = CUT.h, mg = CUT.margin;
+    var base = Math.max(W, H) / 46;
+    var sw = Math.max(1, base * 0.07);
+    var pad = base * 0.34;
+    var fs = base * 0.70, fd = base * 0.56;
+    var o = [], i;
+    o.push('<svg class="board" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + no + '번 원장 배치도 ' + comm(W) + ' 곱하기 ' + comm(H) + '">');
+    o.push('<rect class="bsheet" x="0" y="0" width="' + W + '" height="' + H + '" style="stroke-width:' + sw + '"/>');
+    if (mg > 0){
+      o.push('<rect class="bmargin" x="' + (mg - sw/2) + '" y="' + (mg - sw/2) + '" width="' + Math.max(W - 2*mg + sw, 0) + '" height="' + Math.max(H - 2*mg + sw, 0) + '" style="stroke-width:' + sw + ';stroke-dasharray:' + (base*0.42) + ' ' + (base*0.3) + '"/>');
+    }
+    for (i = 0; i < sh.items.length; i++){
+      var it = sh.items[i];
+      var x = it.x + mg, y = it.y + mg, w = it.w, h = it.h;
+      o.push('<g>');
+      o.push('<rect class="bpart" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (base*0.1) + '" style="stroke-width:' + Math.max(sw*0.8, base*0.035) + '"/>');
+      if (w > base*2.3 && h > base*0.95){
+        var maxc = Math.max(1, Math.floor((w - pad*2) / (fs*0.95)));
+        var nm = String(it.name || '');
+        if (nm.length > maxc) nm = nm.slice(0, Math.max(1, maxc - 1)) + '…';
+        o.push('<text class="btxt" x="' + (x + pad) + '" y="' + (y + pad + fs*0.9) + '" style="font-size:' + fs + 'px">' + esc(nm) + '</text>');
+        if (w > base*2.0 && h > base*2.05){
+          o.push('<text class="bdim" x="' + (x + pad) + '" y="' + (y + pad + fs*0.9 + fd*1.5) + '" style="font-size:' + fd + 'px">' + w + '×' + h + '</text>');
+        }
+      }
+      if (it.rot && w > base*1.5 && h > base*0.8){
+        o.push('<text class="bdim" x="' + (x + w - pad) + '" y="' + (y + h - pad) + '" text-anchor="end" style="font-size:' + (fd*1.05) + 'px">↻</text>');
+      }
+      if (w > base*0.95 && h > base*0.5){
+        o.push('<text class="bnum" x="' + (x + pad) + '" y="' + (y + h - pad) + '" style="font-size:' + (fd*0.92) + 'px">' + (i + 1) + '</text>');
+      }
+      o.push('</g>');
+    }
+    o.push('</svg>');
+    return o.join('');
+  }
+
+  function sheetBlock(sh, no){
+    var sheetArea = CUT.w * CUT.h, pa = 0, i;
+    for (i = 0; i < sh.items.length; i++) pa += sh.items[i].w * sh.items[i].h;
+    var y = sheetArea ? pa / sheetArea * 100 : 0;
+    var s = [];
+    s.push('<div class="bwrap">');
+    s.push('<div class="bhead"><h3>' + no + '번 원장</h3><span>' + comm(CUT.w) + '×' + comm(CUT.h) + ' · ' + sh.items.length + '개 · 수율 ' + y.toFixed(1) + '%</span></div>');
+    s.push(boardSVG(sh, no));
+    var oc = usefulOffcuts(sh.off || [], CUT.w, CUT.h);
+    if (oc.length){
+      s.push('<div class="oclabel">쓸 만한 자투리</div><div class="oclist">');
+      for (i = 0; i < oc.length; i++) s.push('<span class="oc">' + comm(oc[i].w) + '×' + comm(oc[i].h) + '</span>');
+      s.push('</div>');
+    }
+    s.push('</div>');
+    return s.join('');
+  }
+
+  /* 더 작은 원장에도 들어가면 자재를 아낄 수 있다고 짚어 준다 */
+  function sheetHint(items){
+    var base = CUT.w * CUT.h;
+    var cands = [{w:1000, h:2000, l:'1,000×2,000'}, {w:1220, h:1830, l:'1,220×1,830'}];
+    var engines = ['guillotine', 'maxrects'];
+    for (var i = 0; i < cands.length; i++){
+      var c = cands[i];
+      if (c.w * c.h >= base) continue;
+      var iw = c.w - 2*CUT.margin, ih = c.h - 2*CUT.margin;
+      if (iw < 30 || ih < 30) continue;
+      var ok = false;
+      for (var e = 0; e < engines.length && !ok; e++){
+        var r = runEngine(engines[e], sortArea(items), iw, ih, CUT.kerf, 1, 'area', 'long');
+        if (r.sheets.length === 1 && !r.unplaced.length) ok = true;
+      }
+      if (ok) return c.l;
+    }
+    return '';
+  }
+
+  function renderResult(res){
+    var body = $('resultBody'), info = $('resultInfo');
+    if (!body) return;
+    var qty = 0, i;
+    for (i = 0; i < CUT.parts.length; i++) qty += clamp(Math.round(CUT.parts[i].qty) || 0, 0, 999);
+    if (!qty){
+      body.innerHTML = '<div class="empty"><b>계산할 부품이 없습니다</b><p>‘3D 부품 가져오기’나 ‘＋ 부품 추가’로 목록을 채워 주세요.</p></div>';
+      if (info) info.textContent = '';
+      return;
+    }
+    if (!res){
+      body.innerHTML = '<p class="rnote">원장 규격을 확인해 주세요.</p>';
+      if (info) info.textContent = '';
+      return;
+    }
+    if (res.error){
+      var msg = res.error === 'margin'
+        ? '가장자리 여유가 너무 커서 안쪽 공간이 없습니다. 여유를 줄이거나 원장을 키워 주세요.'
+        : '배치를 계산하지 못했습니다. 입력값을 확인해 주세요.';
+      body.innerHTML = '<p class="rwarn">' + msg + '</p>';
+      if (info) info.textContent = '';
+      return;
+    }
+    var m = res.metrics, sheetArea = CUT.w * CUT.h;
+    var totalSheet = res.sheets.length * sheetArea;
+    var yPct = totalSheet > 0 ? m.placedArea / totalSheet * 100 : 0;
+    var wPct = 100 - yPct;
+    var h = [];
+    h.push('<div class="rtiles">');
+    h.push(tile('필요 원장', comm(res.sheets.length), '장', comm(CUT.w) + '×' + comm(CUT.h), true));
+    h.push(tile('수율', yPct.toFixed(1), '%', '', false));
+    h.push(tile('자투리', wPct.toFixed(1), '%', m2(m.waste) + ' ㎡', false));
+    h.push(tile('배치 완료', m.count, '/ ' + m.total + ' 개', '', false));
+    h.push('</div>');
+    h.push('<p class="rnote">' + engineLabel(res) + ' · 톱날 ' + CUT.kerf + 'mm · 가장자리 ' + CUT.margin + 'mm · ↻ 는 90° 돌려 배치</p>');
+    if (m.sheets === 1 && !m.unplaced && m.total <= 120){
+      var hint = sheetHint(expand());
+      if (hint) h.push('<p class="rtip">같은 부품이 <b>' + hint + '</b> 원장 1장에도 들어갑니다 · 위 원장 규격에서 그 규격을 골라 보세요</p>');
+    }
+    if (m.unplaced){
+      var names = [];
+      for (i = 0; i < res.unplaced.length && i < 6; i++){
+        names.push(res.unplaced[i].name + ' ' + res.unplaced[i].w + '×' + res.unplaced[i].h);
+      }
+      h.push('<p class="rwarn">' + m.unplaced + '개가 들어가지 않았습니다 — ' + esc(names.join(' · ')) +
+        (CUT.limit > 0 ? ' · 원장 수 제한(' + CUT.limit + '장)을 늘려 보세요' : ' · 원장을 키우거나 부품을 나눠 보세요') + '</p>');
+    }
+    h.push('<div class="ractions"><button type="button" id="copyBtn">결과 복사하기</button><button type="button" id="csvBtn">재단 목록 CSV 받기</button></div>');
+    h.push('<div class="copybox" id="copyFallback" hidden><span>아래 내용을 길게 눌러 복사하세요</span><textarea readonly rows="8" id="copyArea"></textarea></div>');
+    for (i = 0; i < res.sheets.length; i++) h.push(sheetBlock(res.sheets[i], i + 1));
+    body.innerHTML = h.join('');
+    if (info) info.textContent = '원장 ' + res.sheets.length + '장 · 수율 ' + yPct.toFixed(1) + '%';
+    var cb = $('copyBtn');
+    if (cb) cb.addEventListener('click', function(){ copyResult(); });
+    var vb = $('csvBtn');
+    if (vb) vb.addEventListener('click', function(){ saveCSV(); });
+  }
+
+  function renderRows(){
+    var host = $('partRows');
+    if (!host) return;
+    if (!CUT.parts.length){
+      host.innerHTML = '<div class="empty"><b>부품이 없습니다</b><p>3D 부품을 가져오거나 ‘＋ 부품 추가’로 넣으세요.</p></div>';
+      updatePartsInfo();
+      return;
+    }
+    var html = [], i;
+    for (i = 0; i < CUT.parts.length; i++){
+      var p = CUT.parts[i];
+      html.push('<div class="prow" data-uid="' + p.uid + '">');
+      html.push('<div class="ptop">');
+      html.push('<input class="nm" type="text" data-f="name" value="' + esc(p.name) + '" aria-label="부품 이름" placeholder="부품 이름" maxlength="24">');
+      html.push('<button type="button" class="ibtn" data-act="dup" aria-label="복제">⧉</button>');
+      html.push('<button type="button" class="ibtn" data-act="del" aria-label="삭제">✕</button>');
+      html.push('</div>');
+      html.push('<div class="pdimrow">');
+      html.push('<label class="pf"><span>가로 mm</span><input type="number" inputmode="numeric" data-f="w" value="' + p.w + '" aria-label="가로 mm"></label>');
+      html.push('<span class="xs">×</span>');
+      html.push('<label class="pf"><span>세로 mm</span><input type="number" inputmode="numeric" data-f="h" value="' + p.h + '" aria-label="세로 mm"></label>');
+      html.push('<label class="pf pfq"><span>수량</span><input type="number" inputmode="numeric" data-f="qty" value="' + p.qty + '" aria-label="수량"></label>');
+      html.push('</div>');
+      html.push('<div class="pfoot">');
+      html.push('<button type="button" class="rotbtn" data-act="rot" aria-pressed="' + (p.rot ? 'true' : 'false') + '">↻ 회전 허용</button>');
+      html.push('<span class="pmeta">' + m2(p.w * p.h * p.qty) + ' ㎡</span>');
+      html.push('</div>');
+      html.push('</div>');
+    }
+    host.innerHTML = html.join('');
+    updatePartsInfo();
+  }
+
+  function updateRowMeta(row, p){
+    if (!row || !p) return;
+    var meta = row.querySelector('.pmeta');
+    if (meta) meta.textContent = m2(p.w * p.h * p.qty) + ' ㎡';
+  }
+
+  function updatePartsInfo(){
+    var kinds = CUT.parts.length, qty = 0, area = 0, i;
+    for (i = 0; i < CUT.parts.length; i++){
+      var p = CUT.parts[i];
+      var q = clamp(Math.round(p.qty) || 0, 0, 999);
+      qty += q;
+      area += p.w * p.h * q;
+    }
+    var pi = $('partsInfo');
+    if (pi) pi.textContent = kinds ? (kinds + '종 · ' + qty + '장 · ' + m2(area) + '㎡') : '';
+    var bd = $('cutBadge');
+    if (bd) bd.textContent = String(qty);
+    var note = $('srcNote');
+    if (note){
+      if (CUT.src === '3d' && API.S){
+        var s3 = API.S;
+        if (s3.form === 'disc'){
+          note.textContent = '3D 미리보기 원판 ' + s3.dia + '파이 × ' + s3.t + 'T × ' + s3.qty +
+            '개의 외접 정사각형(' + s3.dia + '×' + s3.dia + 'mm)으로 가져왔습니다';
+        } else {
+          note.textContent = '3D 미리보기 ' + s3.w + '×' + s3.d + '×' + s3.h + ' · ' + s3.t + 'T의 재단 치수에서 가져왔습니다';
+        }
+        note.hidden = false;
+      } else if (CUT.src === 'sample'){
+        note.textContent = '예시 목록입니다 · 내 제품 치수는 3D 부품 가져오기로 넣으세요';
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    }
+  }
+
+  function buildPresets(){
+    var host = $('presets');
+    if (!host) return;
+    var html = [], i;
+    for (i = 0; i < PRESETS.length; i++){
+      var p = PRESETS[i];
+      html.push('<button type="button" class="pbtn" data-preset="' + p.k + '">' +
+        '<span class="pl">' + p.l + '</span><span class="ps">' + p.s + '</span></button>');
+    }
+    host.innerHTML = html.join('');
+  }
+  function buildModes(){
+    var host = $('modes');
+    if (!host) return;
+    var html = [], i;
+    for (i = 0; i < MODES.length; i++){
+      html.push('<button type="button" class="mbtn" data-mode="' + MODES[i].k + '" aria-pressed="false">' +
+        '<b>' + MODES[i].l + '</b><i>' + MODES[i].s + '</i></button>');
+    }
+    host.innerHTML = html.join('');
+  }
+
+  function syncCutUI(){
+    var pw = $('cutW'), ph = $('cutH');
+    if (pw && document.activeElement !== pw) pw.value = CUT.w;
+    if (ph && document.activeElement !== ph) ph.value = CUT.h;
+    var pairs = [['cutKerf', CUT.kerf], ['cutMargin', CUT.margin], ['cutLimit', CUT.limit]];
+    for (var i = 0; i < pairs.length; i++){
+      var el = $(pairs[i][0]);
+      if (el && document.activeElement !== el) el.value = pairs[i][1];
+    }
+    var host = $('presets');
+    if (host){
+      var bs = host.querySelectorAll('.pbtn');
+      for (i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.preset === CUT.preset);
+    }
+    var mh = $('modes');
+    if (mh){
+      var mb = mh.querySelectorAll('.mbtn');
+      for (i = 0; i < mb.length; i++){
+        var on = mb[i].dataset.mode === CUT.mode;
+        mb[i].classList.toggle('on', on);
+        mb[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var si = $('sheetInfo');
+    if (si){
+      si.textContent = m2(CUT.w * CUT.h) + '㎡ · 안쪽 ' +
+        comm(Math.max(CUT.w - 2*CUT.margin, 0)) + '×' + comm(Math.max(CUT.h - 2*CUT.margin, 0));
+    }
+    var sc = $('specCut');
+    if (sc) sc.innerHTML = '<b>' + comm(CUT.w) + '</b><span class="x">×</span><b>' + comm(CUT.h) + '</b><span class="u">mm</span>';
+    updatePartsInfo();
+  }
+
+  function syncCutDock(res){
+    var ds = $('dockSpecCut'), dt = $('dockTotalsCut');
+    var qty = 0;
+    for (var i = 0; i < CUT.parts.length; i++) qty += clamp(Math.round(CUT.parts[i].qty) || 0, 0, 999);
+    if (ds) ds.textContent = '부품 ' + CUT.parts.length + '종 · ' + qty + '장 · ' + CUT.w + '×' + CUT.h;
+    if (!dt) return;
+    if (res && res.metrics && res.metrics.sheets){
+      var y = res.metrics.placedArea / (res.metrics.sheets * CUT.w * CUT.h) * 100;
+      dt.textContent = '원장 ' + res.metrics.sheets + '장 · 수율 ' + y.toFixed(1) + '%';
+    } else {
+      dt.textContent = '';
+    }
+  }
+
+  /* ---------------------------------------------------------------- run */
+  var timer = 0;
+  function schedule(){
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function(){ timer = 0; runCut(false); }, 220);
+  }
+  function runCut(scroll, thorough){
+    var res = null;
+    try { res = optimize(!!thorough); } catch(e){ res = {error:'fail'}; }
+    if (res && res.error === 'empty') res = null;
+    CUT.last = res;
+    renderResult(res);
+    syncCutDock(res && !res.error ? res : null);
+    updatePartsInfo();
+    if (scroll){
+      var card = $('cutResult');
+      if (card && card.scrollIntoView){
+        try { card.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- output */
+  function resultText(){
+    var res = CUT.last;
+    if (!res || res.error || !res.metrics) return '';
+    var m = res.metrics, sheetArea = CUT.w * CUT.h, total = res.sheets.length * sheetArea;
+    var y = total > 0 ? m.placedArea / total * 100 : 0;
+    var L = [], i, k;
+    L.push('[아크릴 재단 최적화] ' + comm(CUT.w) + '×' + comm(CUT.h) + ' 원장 ' + res.sheets.length + '장');
+    L.push('수율 ' + y.toFixed(1) + '% · 자투리 ' + (100 - y).toFixed(1) + '% (' + m2(m.waste) + '㎡) · 부품 ' + m.count + '/' + m.total + '개 배치');
+    L.push('배치 ' + engineLabel(res) + ' · 톱날 ' + CUT.kerf + 'mm · 가장자리 ' + CUT.margin + 'mm');
+    if (m.unplaced){
+      var up = [];
+      for (i = 0; i < res.unplaced.length; i++) up.push(res.unplaced[i].name + ' ' + res.unplaced[i].w + '×' + res.unplaced[i].h);
+      L.push('미배치 ' + m.unplaced + '개: ' + up.join(', '));
+    }
+    for (i = 0; i < res.sheets.length; i++){
+      var sh = res.sheets[i];
+      L.push('');
+      L.push('[' + (i + 1) + '번 원장] ' + comm(CUT.w) + '×' + comm(CUT.h) + ' · ' + sh.items.length + '개');
+      for (k = 0; k < sh.items.length; k++){
+        var it = sh.items[k];
+        L.push((k + 1) + '. ' + it.name + ' ' + it.w + '×' + it.h + (it.rot ? ' ↻' : '') +
+          '  X' + Math.round(it.x + CUT.margin) + ' Y' + Math.round(it.y + CUT.margin));
+      }
+    }
+    return L.join('\n');
+  }
+
+  function toast(msg){
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('on');
+    if (toast.timer) clearTimeout(toast.timer);
+    toast.timer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function fallbackCopy(txt){
+    var box = $('copyFallback'), area = $('copyArea');
+    if (box){ box.hidden = false; }
+    if (area){ area.value = txt; }
+  }
+  /* 이 화면은 클립보드 API를 막아 두므로, 고를 수 있는 칸으로 내보내 길게 눌러 복사하게 한다 */
+  function copyResult(){
+    var txt = resultText();
+    if (!txt){ toast('먼저 최적화를 실행해 주세요'); return; }
+    fallbackCopy(txt);
+    var area = $('copyArea'), ok = false;
+    try {
+      if (area && area.select){
+        area.focus();
+        area.select();
+        if (document.execCommand) ok = document.execCommand('copy');
+      }
+    } catch(e){ ok = false; }
+    toast(ok ? '결과를 복사했습니다' : '아래 칸을 길게 눌러 복사하세요');
+    if (!ok && area && area.scrollIntoView){
+      try { area.scrollIntoView({block:'center'}); } catch(e){}
+    }
+  }
+
+  function csvCell(s){
+    s = String(s == null ? '' : s);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvText(){
+    var res = CUT.last;
+    if (!res || res.error || !res.sheets) return '';
+    var rows = ['원장,부품,가로(mm),세로(mm),X(mm),Y(mm),회전'], i, k;
+    for (i = 0; i < res.sheets.length; i++){
+      var sh = res.sheets[i];
+      for (k = 0; k < sh.items.length; k++){
+        var it = sh.items[k];
+        rows.push([i + 1, csvCell(it.name), it.w, it.h,
+          Math.round(it.x + CUT.margin), Math.round(it.y + CUT.margin), it.rot ? 'Y' : ''].join(','));
+      }
+    }
+    return '\ufeff' + rows.join('\r\n');
+  }
+  function saveCSV(){
+    var txt = csvText();
+    if (!txt){ toast('먼저 최적화를 실행해 주세요'); return; }
+    var name = '재단목록_' + CUT.w + 'x' + CUT.h + '_' + CUT.last.sheets.length + '장.csv';
+    try {
+      var url = URL.createObjectURL(new Blob([txt], {type:'text/csv;charset=utf-8'}));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){}
+      }, 4000);
+      toast('CSV를 저장했습니다');
+    } catch(e){
+      toast('이 화면에서는 CSV 저장을 지원하지 않아요');
+    }
+  }
+
+  /* ---------------------------------------------------------------- wiring */
+  function wireSheet(){
+    var pw = $('cutW'), ph = $('cutH');
+    function onNum(el, key, lo, hi){
+      if (!el) return;
+      var sk = SK[key];
+      el.addEventListener('input', function(){
+        var v = parseFloat(String(el.value).replace(/[^0-9.]/g, ''));
+        if (!isFinite(v)) return;
+        CUT[key] = clamp(Math.round(v), lo, hi);
+        CUT.preset = presetFor(CUT.w, CUT.h);
+        lsSet(sk, CUT[key]);
+        lsSet(SK.preset, CUT.preset);
+        syncCutUI();
+        schedule();
+      });
+      el.addEventListener('change', function(){
+        el.value = CUT[key];
+        syncCutUI();
+      });
+      el.addEventListener('blur', function(){ el.value = CUT[key]; });
+    }
+    onNum(pw, 'w', 100, 6000);
+    onNum(ph, 'h', 100, 6000);
+    onNum($('cutKerf'), 'kerf', 0, 20);
+    onNum($('cutMargin'), 'margin', 0, 100);
+    onNum($('cutLimit'), 'limit', 0, 50);
+
+    var host = $('presets');
+    if (host) host.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== host && !(el.dataset && el.dataset.preset)) el = el.parentElement;
+      if (!el || el === host || !el.dataset) return;
+      var key = el.dataset.preset;
+      if (key === 'custom'){ CUT.preset = 'custom'; lsSet(SK.preset, 'custom'); syncCutUI(); return; }
+      for (var i = 0; i < PRESETS.length; i++){
+        if (PRESETS[i].k !== key) continue;
+        CUT.w = PRESETS[i].w;
+        CUT.h = PRESETS[i].h;
+        CUT.preset = key;
+        lsSet(SK.w, CUT.w); lsSet(SK.h, CUT.h); lsSet(SK.preset, key);
+        syncCutUI(); schedule();
+        return;
+      }
+    });
+
+    var mh = $('modes');
+    if (mh) mh.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== mh && !(el.dataset && el.dataset.mode)) el = el.parentElement;
+      if (!el || el === mh || !el.dataset) return;
+      CUT.mode = el.dataset.mode;
+      lsSet(SK.mode, CUT.mode);
+      syncCutUI(); schedule();
+    });
+  }
+
+  function wireParts(){
+    var host = $('partRows');
+    if (host){
+      host.addEventListener('input', function(e){
+        var el = e.target;
+        if (!el || !el.dataset || !el.dataset.f) return;
+        var row = el.parentElement;
+        while (row && row !== host && !(row.dataset && row.dataset.uid)) row = row.parentElement;
+        if (!row || row === host) return;
+        var p = findPart(row.dataset.uid);
+        if (!p) return;
+        var f = el.dataset.f;
+        if (f === 'name'){
+          p.name = String(el.value || '').slice(0, 24);
+          savePart(p); CUT.src = 'saved';
+          updatePartsInfo();
+          return;
+        }
+        var v = parseFloat(String(el.value).replace(/[^0-9.]/g, ''));
+        if (!isFinite(v)) return;
+        if (f === 'qty') p.qty = clamp(Math.round(v), 1, 999);
+        else p[f] = clamp(Math.round(v), 1, 6000);
+        savePart(p); CUT.src = 'saved';
+        updateRowMeta(row, p);
+        updatePartsInfo();
+        schedule();
+      });
+      host.addEventListener('change', function(e){
+        var el = e.target;
+        if (!el || !el.dataset || !el.dataset.f) return;
+        var row = el.parentElement;
+        while (row && row !== host && !(row.dataset && row.dataset.uid)) row = row.parentElement;
+        if (!row || row === host) return;
+        var p = findPart(row.dataset.uid);
+        if (!p) return;
+        var f = el.dataset.f;
+        if (f !== 'name') el.value = p[f];
+      });
+      host.addEventListener('click', function(e){
+        var el = e.target;
+        while (el && el !== host && !(el.dataset && el.dataset.act)) el = el.parentElement;
+        if (!el || el === host || !el.dataset) return;
+        var row = el.parentElement;
+        while (row && row !== host && !(row.dataset && row.dataset.uid)) row = row.parentElement;
+        if (!row || row === host) return;
+        var id = row.dataset.uid, p = findPart(id);
+        if (!p) return;
+        var act = el.dataset.act;
+        if (act === 'rot'){
+          p.rot = !p.rot;
+          savePart(p);
+          el.setAttribute('aria-pressed', p.rot ? 'true' : 'false');
+          schedule();
+          return;
+        }
+        if (act === 'dup'){
+          var pos = 0, i;
+          for (i = 0; i < CUT.parts.length; i++) if (CUT.parts[i].uid === id) pos = i;
+          var copy = {uid:uid(), name:p.name, w:p.w, h:p.h, qty:p.qty, rot:p.rot};
+          CUT.parts.splice(pos + 1, 0, copy);
+          savePart(copy); saveOrder(); CUT.src = 'saved';
+          renderRows(); syncCutUI(); schedule();
+          toast('부품을 복제했습니다');
+          return;
+        }
+        if (act === 'del'){
+          for (var j = 0; j < CUT.parts.length; j++){
+            if (CUT.parts[j].uid === id){ CUT.parts.splice(j, 1); break; }
+          }
+          lsDel(SK.part + id);
+          saveOrder(); CUT.src = 'saved';
+          renderRows(); syncCutUI(); schedule();
+          return;
+        }
+      });
+    }
+
+    var add = $('addPart');
+    if (add) add.addEventListener('click', function(){
+      var p = {uid:uid(), name:'부품 ' + (CUT.parts.length + 1), w:400, h:300, qty:1, rot:true};
+      CUT.parts.push(p);
+      savePart(p); saveOrder(); CUT.src = 'saved';
+      renderRows(); syncCutUI(); schedule();
+      var nm = document.querySelector('.prow[data-uid="' + p.uid + '"] .nm');
+      if (nm && nm.focus) nm.focus();
+    });
+
+    var sample = $('sampleBtn');
+    if (sample) sample.addEventListener('click', function(){
+      applyList(SAMPLE.map(function(s){ return {name:s.name, w:s.w, h:s.h, qty:s.qty}; }), true, 'sample');
+      toast('예시 목록을 넣었습니다');
+    });
+
+    var clear = $('clearBtn');
+    if (clear) clear.addEventListener('click', function(){
+      for (var i = 0; i < CUT.parts.length; i++) lsDel(SK.part + CUT.parts[i].uid);
+      CUT.parts = [];
+      saveOrder(); CUT.src = 'saved';
+      renderRows(); syncCutUI(); runCut(false);
+      toast('목록을 비웠습니다');
+    });
+
+    var imp = $('import3d');
+    var ask = $('importAsk');
+    if (imp) imp.addEventListener('click', function(){
+      var src = partsFrom3D();
+      if (!src){ toast('3D 미리보기에서 부품을 읽지 못했습니다'); return; }
+      if (!CUT.parts.length){
+        applyList(src.map(function(p){ return {name:p.name, w:p.w, h:p.h, qty:p.qty}; }), true, '3d');
+        toast((API.S && API.S.form === 'disc') ? ('원판을 외접 정사각형 ' + src[0].w + '×' + src[0].h + 'mm ' + src[0].qty + '장으로 가져왔습니다') : ('3D 부품 ' + src.length + '종을 가져왔습니다'));
+        return;
+      }
+      if (ask) ask.hidden = false;
+    });
+    if (ask) ask.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== ask && !(el.dataset && el.dataset.imp)) el = el.parentElement;
+      if (!el || el === ask || !el.dataset) return;
+      var what = el.dataset.imp;
+      ask.hidden = true;
+      if (what === 'cancel') return;
+      var src = partsFrom3D();
+      if (!src){ toast('3D 미리보기에서 부품을 읽지 못했습니다'); return; }
+      var list = src.map(function(p){ return {name:p.name, w:p.w, h:p.h, qty:p.qty}; });
+      applyList(list, what === 'replace', '3d');
+      toast(what === 'replace' ? '3D 부품으로 바꿨습니다' : '3D 부품을 목록에 더했습니다');
+    });
+
+    var papply = $('pasteApply');
+    if (papply) papply.addEventListener('click', function(){
+      var ta = $('pasteArea'), msg = $('pasteMsg');
+      var parsed = parsePaste(ta ? ta.value : '');
+      if (!parsed.parts.length){
+        if (msg) msg.textContent = '읽을 수 있는 줄이 없습니다. 예) 전면판 800x500 2';
+        return;
+      }
+      for (var i = 0; i < parsed.parts.length; i++){
+        var p = {uid:uid(), name:parsed.parts[i].name, w:parsed.parts[i].w, h:parsed.parts[i].h,
+                 qty:parsed.parts[i].qty, rot:true};
+        CUT.parts.push(p);
+        savePart(p);
+      }
+      saveOrder(); CUT.src = 'saved';
+      renderRows(); syncCutUI(); schedule();
+      if (msg) msg.textContent = parsed.parts.length + '줄을 넣었습니다' + (parsed.bad ? ' · ' + parsed.bad + '줄은 읽지 못했습니다' : '');
+      if (ta) ta.value = '';
+      toast(parsed.parts.length + '개 부품을 넣었습니다');
+    });
+  }
+
+  function applyList(list, replace, src){
+    if (replace){
+      for (var d = 0; d < CUT.parts.length; d++) lsDel(SK.part + CUT.parts[d].uid);
+      CUT.parts = [];
+    }
+    for (var i = 0; i < list.length; i++){
+      var itm = list[i], merged = null;
+      if (!replace){
+        for (var j = 0; j < CUT.parts.length; j++){
+          var q = CUT.parts[j];
+          if (q.name === itm.name && q.w === itm.w && q.h === itm.h){ merged = q; break; }
+        }
+      }
+      if (merged){ merged.qty = clamp(merged.qty + itm.qty, 1, 999); savePart(merged); continue; }
+      var p = {uid:uid(), name:String(itm.name || '부품').slice(0, 24),
+               w:clamp(Math.round(itm.w), 1, 6000), h:clamp(Math.round(itm.h), 1, 6000),
+               qty:clamp(Math.round(itm.qty) || 1, 1, 999), rot:true};
+      CUT.parts.push(p);
+      savePart(p);
+    }
+    saveOrder(); CUT.src = src || 'saved';
+    renderRows(); syncCutUI(); runCut(false);
+  }
+
+  function parsePaste(text){
+    var out = [], bad = 0;
+    String(text || '').split(/\r?\n/).forEach(function(line){
+      var s = line.trim();
+      if (!s) return;
+      var m = s.match(/(\d+(?:\.\d+)?)\s*[x×*X]\s*(\d+(?:\.\d+)?)(?:\s*[x×*X]\s*(\d+))?/);
+      if (!m){ bad++; return; }
+      var w = Math.round(parseFloat(m[1])), h = Math.round(parseFloat(m[2]));
+      if (!(w > 0 && h > 0)){ bad++; return; }
+      var before = s.slice(0, m.index).replace(/[,|;\t]+/g, ' ').trim();
+      var after = s.slice(m.index + m[0].length);
+      var q = m[3] ? parseInt(m[3], 10) : null;
+      if (q === null){
+        var qm = after.match(/\d+/);
+        if (qm) q = parseInt(qm[0], 10);
+      }
+      out.push({
+        name: before || ('부품 ' + (out.length + 1)),
+        w: clamp(w, 1, 6000), h: clamp(h, 1, 6000),
+        qty: clamp(q || 1, 1, 999)
+      });
+    });
+    return {parts:out, bad:bad};
+  }
+
+  function show(el, on){ if (el) el.hidden = !on; }
+  function setTab(name){
+    if (name !== 'cut') name = 'preview';
+    CUT.tab = name;
+    try { sessionStorage.setItem(SK.tab, name); } catch(e){}
+    show($('panePreview'), name === 'preview');
+    show($('paneCut'), name === 'cut');
+    var nav = document.querySelector('.tabs');
+    if (nav){
+      var bs = nav.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++){
+        var on = bs[i].dataset.tab === name;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    show($('specTop'), name === 'preview');
+    show($('specCut'), name === 'cut');
+    show($('subPreview'), name === 'preview');
+    show($('subCut'), name === 'cut');
+    show($('dockSpec'), name === 'preview');
+    show($('dockSpecCut'), name === 'cut');
+    show($('dockTotals'), name === 'preview');
+    show($('dockTotalsCut'), name === 'cut');
+    show($('shareBtn'), name === 'preview');
+    show($('cta'), name === 'preview');
+    show($('ctaCut'), name === 'cut');
+    if (document.body) document.body.classList.toggle('tab-cut', name === 'cut');
+    if (name === 'preview'){
+      if (typeof API.fit === 'function'){
+        setTimeout(function(){ API.fit(); if (typeof API.request === 'function') API.request(); }, 30);
+      }
+    } else {
+      if (CUT.last) syncCutDock(CUT.last && !CUT.last.error ? CUT.last : null);
+      else setTimeout(function(){ runCut(false); }, 30);
+    }
+  }
+
+  function wireTabs(){
+    var nav = document.querySelector('.tabs');
+    if (nav) nav.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el !== nav && !(el.dataset && el.dataset.tab)) el = el.parentElement;
+      if (!el || el === nav || !el.dataset) return;
+      setTab(el.dataset.tab);
+    });
+    var cta = $('ctaCut');
+    if (cta) cta.addEventListener('click', function(){ runCut(true, true); });
+  }
+
+  /* ---------------------------------------------------------------- boot */
+  init();
+  buildPresets();
+  buildModes();
+  renderRows();
+  wireSheet();
+  wireParts();
+  wireTabs();
+  syncCutUI();
+
+  var savedTab = null;
+  try { savedTab = sessionStorage.getItem(SK.tab); } catch(e){}
+  setTab(savedTab === 'cut' ? 'cut' : 'preview');
+  if (CUT.tab === 'cut') setTimeout(function(){ runCut(false); }, 60);
+
+  /* test hook */
+  window.__cut = {
+    CUT:CUT, SK:SK, expand:expand, runEngine:runEngine, metrics:metrics, optimize:optimize,
+    plan:plan, renderResult:renderResult, renderRows:renderRows, boardSVG:boardSVG, sheetBlock:sheetBlock,
+    resultText:resultText, csvText:csvText, parsePaste:parsePaste, partsFrom3D:partsFrom3D,
+    applyList:applyList, runCut:runCut, setTab:setTab, syncCutUI:syncCutUI, comm:comm, m2:m2
+  };
 })();
 </script>
 </body>
