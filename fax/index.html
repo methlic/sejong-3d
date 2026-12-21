@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>거래명세서 팩스용</title>
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --ground:#F6F7F9;
+    --card:#FFFFFF;
+    --fill:#F3F4F6;
+    --text:#111214;
+    --quiet:#5E636B;
+    --faint:#9AA0A8;
+    --key:#000000;
+    --on-key:#FFFFFF;
+    --track:#D9DCE1;
+    --red:#C0261A;
+    --green:#176B3A;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#101114;
+      --card:#1B1D22;
+      --fill:rgb(255 255 255 / .07);
+      --text:#F4F5F7;
+      --quiet:#B6BAC4;
+      --faint:#7E8490;
+      --key:#F4F5F7;
+      --on-key:#111214;
+      --track:rgb(255 255 255 / .2);
+      --red:#FF9A90;
+      --green:#6FD69A;
+    }
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--text);
+    font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    font-variant-numeric:tabular-nums;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit; color:inherit; -webkit-appearance:none; appearance:none;}
+  .glyph{display:inline-block; width:20px; height:20px; flex:none; vertical-align:middle;}
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .head{padding:2px 4px 16px;}
+  h1{
+    margin:0;
+    font-size:23px;
+    line-height:1.25;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    text-wrap:balance;
+  }
+  .head p{margin:6px 0 0; font-size:13px; line-height:1.5; color:var(--quiet);}
+
+  .stack{display:flex; flex-direction:column; gap:12px;}
+  .col{display:contents;}
+  @media (max-width:859.98px){
+    #pickerCard{order:1;}
+    #modeCard{order:2;}
+    #previewCard{order:3;}
+    #tuneCard{order:4;}
+  }
+  @media (min-width:860px){
+    .stack{flex-direction:row; align-items:flex-start; gap:14px;}
+    .side{display:flex; flex-direction:column; gap:12px; flex:0 0 340px; min-width:0;}
+    .main{display:flex; flex-direction:column; gap:12px; flex:1 1 auto; min-width:0;}
+  }
+
+  .card{background:var(--card); border-radius:20px; padding:14px;}
+  .sect{font-size:14px; font-weight:700; letter-spacing:-0.01em; margin:2px 2px 10px;}
+  .hint{margin:10px 2px 0; font-size:12.5px; line-height:1.5; color:var(--quiet);}
+
+  /* ---------- picker ---------- */
+  .picker{padding:8px;}
+  .drop{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:116px;
+    padding:16px 14px;
+    border-radius:12px;
+    background:var(--fill);
+    cursor:pointer;
+    text-align:center;
+    transition:transform .12s ease-out;
+  }
+  .drop:active{transform:scale(.98);}
+  .drop .glyph{width:24px; height:24px; color:var(--quiet);}
+  .drop-main{font-size:15.5px; font-weight:700; letter-spacing:-0.01em;}
+  .drop-sub{font-size:12.5px; color:var(--quiet);}
+  body.has-image .drop{flex-direction:row; min-height:52px; padding:0 14px; gap:8px;}
+  body.has-image .drop .glyph{width:20px; height:20px;}
+  body.has-image .drop-sub{display:none;}
+  body.dragging .drop{background:var(--key); color:var(--on-key);}
+  body.dragging .drop .glyph,
+  body.dragging .drop-sub{color:var(--on-key);}
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; opacity:0;
+  }
+  .msg{margin:10px 6px 2px; font-size:13px; line-height:1.5; color:var(--red); font-weight:600;}
+
+  /* ---------- segmented ---------- */
+  .seg{display:flex; background:var(--fill); border-radius:999px; padding:3px; gap:2px;}
+  .seg-btn{
+    flex:1 1 0;
+    min-width:44px;
+    min-height:44px;
+    padding:0 10px;
+    border:0;
+    border-radius:999px;
+    background:transparent;
+    color:var(--quiet);
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:transform .12s ease-out;
+  }
+  .seg-btn[aria-pressed="true"]{background:var(--key); color:var(--on-key);}
+  .seg-btn:active{transform:scale(.97);}
+
+  /* ---------- preview ---------- */
+  #previewCard{padding:12px 12px 14px;}
+  .pv-head{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .pv-head .seg{flex:0 1 auto;}
+  .pv-head .seg-btn{flex:0 0 auto; padding:0 14px;}
+  .zoom-btn{
+    margin-left:auto;
+    min-height:44px;
+    min-width:68px;
+    padding:0 14px;
+    border:0;
+    border-radius:999px;
+    background:var(--fill);
+    color:var(--text);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease-out;
+  }
+  .zoom-btn:active{transform:scale(.97);}
+
+  .pv-stage{
+    position:relative;
+    background:var(--fill);
+    border-radius:12px;
+    padding:8px;
+    overflow:auto;
+    max-height:min(62vh, 680px);
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    transition:opacity .15s ease;
+  }
+  .pv-stage img{
+    display:block;
+    width:100%;
+    height:auto;
+    background:#FFFFFF;
+    border-radius:6px;
+    cursor:zoom-in;
+    -webkit-user-drag:none;
+  }
+  .pv-stage.zoomed img{width:280%; max-width:none; margin:0; cursor:zoom-out;}
+  .busy .pv-stage{opacity:.4;}
+  @media (min-width:860px){
+    .pv-stage{max-height:none;}
+    .pv-stage.zoomed{max-height:min(72vh, 760px);}
+  }
+
+  .pv-meta{margin:10px 2px 0; min-height:19px; font-size:12.5px; line-height:1.5; color:var(--quiet);}
+
+  .save-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+  }
+  .save{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:54px;
+    padding:0 12px;
+    border:0;
+    border-radius:12px;
+    background:var(--key);
+    color:var(--on-key);
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    text-decoration:none;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:transform .12s ease-out, opacity .15s ease;
+  }
+  .save:active{transform:scale(.98);}
+  .save[aria-disabled="true"]{opacity:.45; pointer-events:none;}
+  .save.copy{background:var(--fill); color:var(--text); font-size:16px; font-weight:600;}
+  .save-note{margin:8px 2px 0; font-size:12.5px; line-height:1.5; color:var(--quiet);}
+  .copy-msg{margin:8px 2px 0; font-size:12.5px; line-height:1.5; color:var(--quiet);}
+
+  /* ---------- tune ---------- */
+  .tune summary{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    cursor:pointer;
+  }
+  .tune summary::-webkit-details-marker{display:none;}
+  .tune-title{font-size:14px; font-weight:700; letter-spacing:-0.01em;}
+  .tune-val{margin-left:auto; font-size:12.5px; color:var(--quiet);}
+  .tune summary .glyph{width:18px; height:18px; color:var(--quiet); transition:transform .15s ease-out;}
+  .tune[open] summary .glyph{transform:rotate(180deg);}
+  .tune-body{padding:6px 2px 2px;}
+  .tune-row{display:flex; align-items:baseline; justify-content:space-between; font-size:14px; font-weight:600;}
+  .tune-row output{font-size:15px; font-weight:700;}
+
+  input[type="range"].thr{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    height:44px;
+    margin:4px 0 0;
+    background:transparent;
+    cursor:pointer;
+  }
+  input[type="range"].thr::-webkit-slider-runnable-track{
+    height:4px;
+    border-radius:99px;
+    background:linear-gradient(to right, var(--key) 0%, var(--key) var(--pct, 44%), var(--track) var(--pct, 44%), var(--track) 100%);
+  }
+  input[type="range"].thr::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:26px;
+    height:26px;
+    margin-top:-11px;
+    border-radius:50%;
+    background:var(--key);
+    border:3px solid var(--card);
+    box-shadow:0 0 0 1px var(--track);
+  }
+  input[type="range"].thr::-moz-range-track{
+    height:4px;
+    border-radius:99px;
+    background:var(--track);
+  }
+  input[type="range"].thr::-moz-range-progress{
+    height:4px;
+    border-radius:99px;
+    background:var(--key);
+  }
+  input[type="range"].thr::-moz-range-thumb{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:var(--key);
+    border:2px solid var(--card);
+  }
+  .text-btn{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:0 2px;
+    border:0;
+    background:transparent;
+    color:var(--text);
+    font-size:13.5px;
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+  }
+
+  /* ---------- memo / print / external ---------- */
+  .memo-field{display:block; margin-top:12px;}
+  .memo-input{
+    display:block;
+    width:100%;
+    min-height:46px;
+    padding:0 14px;
+    border:0;
+    border-radius:12px;
+    background:var(--fill);
+    color:var(--text);
+    font:inherit;
+    font-size:16px;
+    letter-spacing:-0.01em;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  .memo-input::placeholder{color:var(--faint); font-size:14px;}
+  .memo-input:focus{outline:none; box-shadow:0 0 0 2px var(--key);}
+  .print-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:48px;
+    margin-top:10px;
+    padding:0 12px;
+    border:0;
+    border-radius:12px;
+    background:var(--fill);
+    color:var(--text);
+    font-size:15.5px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    cursor:pointer;
+    transition:transform .12s ease-out, opacity .15s ease;
+  }
+  .print-btn:active{transform:scale(.98);}
+  .print-btn[aria-disabled="true"]{opacity:.45; pointer-events:none;}
+  .open-ext{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:46px;
+    margin-top:8px;
+    padding:0 12px;
+    border-radius:12px;
+    background:var(--fill);
+    color:var(--text);
+    font-size:14.5px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .12s ease-out;
+  }
+  .open-ext:active{transform:scale(.98);}
+
+  /* ---------- binary switch ---------- */
+  .switch-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:48px;
+    margin-top:6px;
+    cursor:pointer;
+  }
+  .switch-text{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .switch-title{font-size:14px; font-weight:600; letter-spacing:-0.01em;}
+  .switch-hint{font-size:12.5px; line-height:1.4; color:var(--quiet);}
+  .switch{
+    -webkit-appearance:none;
+    appearance:none;
+    position:relative;
+    flex:none;
+    width:48px;
+    height:28px;
+    margin:0;
+    border-radius:999px;
+    background:var(--track);
+    cursor:pointer;
+    transition:background .15s ease-out;
+  }
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:3px; left:3px;
+    width:22px; height:22px;
+    border-radius:50%;
+    background:#FFFFFF;
+    box-shadow:0 1px 3px rgb(0 0 0 / .28);
+    transition:transform .15s ease-out, background .15s ease-out;
+  }
+  .switch:checked{background:var(--key);}
+  .switch:checked::after{transform:translateX(20px); background:var(--on-key);}
+  .switch:focus-visible{outline:none; box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--key);}
+
+  /* ---------- print: only the converted fax image ---------- */
+  @media print{
+    @page{size:A4 portrait; margin:8mm;}
+    html, body{background:#FFFFFF !important;}
+    body{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .head, #pickerCard, #modeCard, .pv-head, .pv-meta, .memo-field,
+    .save-actions, #copyMsg, #printBtn, #openExt, .save-note, #tuneCard, #pvBefore{
+      display:none !important;
+    }
+    .page{max-width:none; margin:0; padding:0;}
+    .stack, .col, .col.main{display:block !important;}
+    #previewCard{background:#FFFFFF !important; border-radius:0 !important; padding:0 !important;}
+    .pv-stage{
+      background:#FFFFFF !important;
+      border-radius:0 !important;
+      padding:0 !important;
+      max-height:none !important;
+      overflow:visible !important;
+      opacity:1 !important;
+    }
+    #pvAfter{
+      display:block !important;
+      width:100% !important;
+      max-width:100% !important;
+      height:auto !important;
+      max-height:281mm;
+      object-fit:contain;
+      border-radius:0 !important;
+      margin:0 auto !important;
+      opacity:1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1>거래명세서 팩스용</h1>
+    <p>얼마에요 화면이나 거래명세서 사진을 팩스에 보내기 좋은 선명한 흑백으로 바꿔 저장합니다.</p>
+  </header>
+
+  <div class="stack">
+    <div class="col side">
+      <section class="card picker" id="pickerCard">
+        <label class="drop" id="drop" for="fileInput">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+          <span class="drop-main" id="dropMain">사진 선택</span>
+          <span class="drop-sub" id="dropSub">탭해서 고르거나, 여기로 끌어다 놓으세요</span>
+          <input id="fileInput" class="sr-only" type="file" accept="image/*">
+        </label>
+        <p class="msg" id="err" role="alert" hidden></p>
+      </section>
+
+      <section class="card" id="modeCard">
+        <h2 class="sect">변환 방식</h2>
+        <div class="seg" role="group" aria-label="변환 방식">
+          <button type="button" class="seg-btn" data-mode="almayo" aria-pressed="true">얼마에요 캡처</button>
+          <button type="button" class="seg-btn" data-mode="doc" aria-pressed="false">일반 문서</button>
+        </div>
+        <p class="hint" id="modeHint"></p>
+      </section>
+    </div>
+
+    <div class="col main">
+      <section class="card" id="previewCard" hidden>
+        <div class="pv-head">
+          <div class="seg" role="group" aria-label="미리보기 전환">
+            <button type="button" class="seg-btn" data-view="after" aria-pressed="true">변환 후</button>
+            <button type="button" class="seg-btn" data-view="before" aria-pressed="false">원본</button>
+          </div>
+          <button type="button" class="zoom-btn" id="zoomBtn" aria-pressed="false">확대</button>
+        </div>
+        <div class="pv-stage" id="stage">
+          <img id="pvAfter" alt="팩스용으로 변환한 이미지 미리보기">
+          <img id="pvBefore" alt="원본 이미지 미리보기" hidden>
+        </div>
+        <p class="pv-meta" id="pvMeta" aria-live="polite"></p>
+        <label class="memo-field" for="memo">
+          <span class="sr-only">파일명 메모</span>
+          <input class="memo-input" id="memo" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="파일명 메모 (예: 거래처) — 비우면 날짜만">
+        </label>
+        <div class="save-actions">
+          <a class="save" id="saveBtn" role="button" aria-disabled="true">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            <span>저장하기</span>
+          </a>
+          <button type="button" class="save copy" id="copyBtn" aria-disabled="true">
+            <svg class="glyph" aria-hidden="true" id="copyCheck" hidden><use href="#glyph-check"></use></svg>
+            <span id="copyLabel">복사하기</span>
+          </button>
+        </div>
+        <p class="copy-msg" id="copyMsg" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="print-btn" id="printBtn" aria-disabled="true">인쇄 / PDF</button>
+        <a class="open-ext" id="openExt" href="https://methlic.github.io/sejong-3d/fax/" target="_blank" rel="noopener">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>
+          <span>PC 브라우저에서 열기</span>
+        </a>
+        <p class="save-note">모바일에서는 저장하기를 누르면 공유 창이 열리고, PC에서는 복사하기 후 바로 붙여넣기(Ctrl+V)할 수 있습니다. 사진은 기기 밖으로 나가지 않습니다. PC 피클 앱에서 저장이나 복사가 막히면 PC 브라우저에서 열기를 누르세요.</p>
+      </section>
+
+      <section class="card" id="tuneCard" hidden>
+        <details class="tune" id="tune">
+          <summary>
+            <span class="tune-title">미세 조정</span>
+            <span class="tune-val" id="tuneVal">배경 제거 202</span>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </summary>
+          <div class="tune-body">
+            <div class="tune-row">
+              <label for="thr">배경 제거 민감도</label>
+              <output id="thrOut" for="thr">202</output>
+            </div>
+            <input class="thr" id="thr" type="range" min="180" max="230" step="1" value="202">
+            <p class="hint">밝기가 이 값 이상인 연회색을 흰색으로 지웁니다. 높일수록 회색이 더 많이 지워지고, 낮추면 옅은 표·줄이 남습니다. 기본 202.</p>
+            <button type="button" class="text-btn" id="thrReset" hidden>기본값 202로 되돌리기</button>
+            <label class="switch-row" for="bw">
+              <span class="switch-text">
+                <span class="switch-title">팩스 순수 흑백(2치화)</span>
+                <span class="switch-hint">회색 망점 없이 검정·흰색만 남깁니다. 팩스 수신이 흐릴 때 켜세요.</span>
+              </span>
+              <input class="switch" id="bw" type="checkbox" role="switch">
+            </label>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var DEFAULT_T = 202;
+  var MIN_T = 180, MAX_T = 230;
+  var MAX_SIDE = 1800;          // 처리 전 원본 최대 변 길이
+  var REF_TITLE_H = 30;         // 기준 타이틀 바 높이 (아이콘 위치 비례 계산용)
+  var LEVEL_HI = 220;
+  var BIN_CUT = 170;            // 2치화 기준값: 가는 표·줄과 옅은 글씨가 날아가지 않는 선(최종 레벨값 기준)
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    drop: $('drop'), dropMain: $('dropMain'), file: $('fileInput'), err: $('err'),
+    modeCard: $('modeCard'), modeHint: $('modeHint'),
+    previewCard: $('previewCard'), stage: $('stage'), pvAfter: $('pvAfter'), pvBefore: $('pvBefore'),
+    pvMeta: $('pvMeta'), zoomBtn: $('zoomBtn'), save: $('saveBtn'),
+    copy: $('copyBtn'), copyLabel: $('copyLabel'), copyCheck: $('copyCheck'), copyMsg: $('copyMsg'),
+    tuneCard: $('tuneCard'), tuneVal: $('tuneVal'), thr: $('thr'), thrOut: $('thrOut'), thrReset: $('thrReset'),
+    bw: $('bw'), memo: $('memo'), printBtn: $('printBtn')
+  };
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
+
+  var state = {
+    mode: 'almayo',
+    threshold: DEFAULT_T,
+    binary: false,      // 팩스 순수 흑백(2치화)
+    memo: '',           // 저장 파일명 메모 (선택)
+    view: 'after',
+    zoom: false,
+    src: null,          // { data: Uint8ClampedArray, w, h, natW, natH }
+    beforeUrl: null,
+    afterUrl: null,        // data:image/png;base64,... (저장 링크용)
+    afterBlobUrl: null,    // blob: URL (미리보기 img용)
+    blob: null,
+    outW: 0,
+    outH: 0,
+    token: 0,
+    convTimer: 0,
+    copyTimer: 0,
+    busy: false,
+    outCanvas: null
+  };
+
+  var MODE_HINT = {
+    almayo: '파란 품목 줄과 상단 파란 타이틀 바를 흰 바탕·검은 글씨로 뒤집고, 본문의 회색 음영을 지웁니다. 얼마에요 화면을 캡처한 그림에 쓰세요.',
+    doc: '색 뒤집기 없이 회색 배경만 지우고 글자를 또렷하게 합니다. 종이 거래명세서를 찍은 사진이나 스캔본에 쓰세요.'
+  };
+
+  /* ---------------- storage (settings only) ---------------- */
+  function getStored(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function putStored(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
+
+  /* ---------------- tiny helpers ---------------- */
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function fileNameFor(d, memo){
+    var m = safeMemo(memo);
+    return '거래명세서_팩스용_' + (m ? m + '_' : '') + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.png';
+  }
+  function safeMemo(s){
+    return String(s == null ? '' : s)
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+      .trim()
+      .replace(/\s+/g, '_')
+      .slice(0, 40);
+  }
+  function formatBytes(n){
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+
+  /* ================= fax conversion (almayo_fax_convert.py) ================= */
+
+  function lanczos(x){
+    if (x <= -3 || x >= 3) return 0;
+    if (x === 0) return 1;
+    var px = Math.PI * x;
+    return (Math.sin(px) / px) * (Math.sin(px / 3) / (px / 3));
+  }
+
+  function buildCoeffs(inSize, outSize){
+    var scale = inSize / outSize;
+    var fs = scale < 1 ? 1 : scale;
+    var support = 3 * fs;
+    var mins = new Int32Array(outSize);
+    var ks = new Array(outSize);
+    for (var xx = 0; xx < outSize; xx++){
+      var center = (xx + 0.5) * scale;
+      var xmin = Math.trunc(center - support + 0.5);
+      if (xmin < 0) xmin = 0;
+      var xmax = Math.trunc(center + support + 0.5);
+      if (xmax > inSize) xmax = inSize;
+      var len = xmax - xmin;
+      var k = new Float32Array(len);
+      var ww = 0;
+      for (var t = 0; t < len; t++){
+        var w = lanczos((t + xmin - center + 0.5) / fs);
+        k[t] = w; ww += w;
+      }
+      if (ww !== 0){ for (t = 0; t < len; t++) k[t] /= ww; }
+      mins[xx] = xmin; ks[xx] = k;
+    }
+    return { mins: mins, ks: ks };
+  }
+
+  // 2배 업스케일 (분리형 Lanczos-3, PIL LANCZOS 리샘플과 같은 계수식)
+  function upscale2x(base, W, H){
+    var outW = W * 2, outH = H * 2;
+    var ch = buildCoeffs(W, outW);
+    var cv = buildCoeffs(H, outH);
+    var tmp = new Uint8Array(outW * H);
+    var y, xx, t, len, row, outRow;
+
+    for (y = 0; y < H; y++){
+      row = y * W; outRow = y * outW;
+      for (xx = 0; xx < outW; xx++){
+        var k = ch.ks[xx], km = ch.mins[xx];
+        len = k.length;
+        var acc = 0;
+        for (t = 0; t < len; t++) acc += base[row + km + t] * k[t];
+        tmp[outRow + xx] = acc < 0 ? 0 : (acc > 255 ? 255 : ((acc + 0.5) | 0));
+      }
+    }
+
+    var out = new Uint8ClampedArray(outW * outH);
+    var accRow = new Float32Array(outW);
+    for (var yy = 0; yy < outH; yy++){
+      accRow.fill(0);
+      var kv = cv.ks[yy], ym = cv.mins[yy];
+      len = kv.length;
+      for (t = 0; t < len; t++){
+        var w = kv[t], srow = (ym + t) * outW;
+        for (xx = 0; xx < outW; xx++) accRow[xx] += tmp[srow + xx] * w;
+      }
+      var orow = yy * outW;
+      for (xx = 0; xx < outW; xx++){
+        var v = accRow[xx];
+        out[orow + xx] = v < 0 ? 0 : (v > 255 ? 255 : ((v + 0.5) | 0));
+      }
+    }
+    return out;
+  }
+
+  // UnsharpMask: 5x5 가우시안 블러(sigma = radius) 기반
+  function unsharp(src, W, H, radius, percent, threshold){
+    var R = 2;
+    var sigma = radius;
+    var kern = new Float32Array(2 * R + 1);
+    var s = 0, d;
+    for (d = -R; d <= R; d++){
+      var kw = Math.exp(-(d * d) / (2 * sigma * sigma));
+      kern[d + R] = kw; s += kw;
+    }
+    for (d = 0; d < kern.length; d++) kern[d] /= s;
+
+    var tmp = new Float32Array(W * H);
+    var x, y;
+    for (y = 0; y < H; y++){
+      var row = y * W;
+      for (x = 0; x < W; x++){
+        var acc = 0;
+        for (d = -R; d <= R; d++){
+          var sx = x + d;
+          if (sx < 0) sx = 0; else if (sx >= W) sx = W - 1;
+          acc += src[row + sx] * kern[d + R];
+        }
+        tmp[row + x] = acc;
+      }
+    }
+
+    var out = new Float32Array(W * H);
+    var amt = percent / 100;
+    for (y = 0; y < H; y++){
+      row = y * W;
+      for (x = 0; x < W; x++){
+        var sum = 0;
+        for (d = -R; d <= R; d++){
+          var sy = y + d;
+          if (sy < 0) sy = 0; else if (sy >= H) sy = H - 1;
+          sum += tmp[sy * W + x] * kern[d + R];
+        }
+        var v = src[row + x];
+        var diff = v - sum;
+        out[row + x] = (diff > threshold || diff < -threshold) ? (v + diff * amt) : v;
+      }
+    }
+    return out;
+  }
+
+  // 이미지 맨 위(y=0)부터 파란 타이틀 바가 실제로 끝나는 높이를 찾는다.
+  // 파란 바(비율 30% 이상)가 연속으로 이어지는 행 수를 세고, 없으면 0.
+  function detectTitleH(rgba, W, H){
+    var maxScan = Math.min(H, 80);
+    var rows = 0;
+    for (var y = 0; y < maxScan; y++){
+      var row = y * W, blue = 0, tot = 0;
+      for (var x = 0; x < W; x += 4){
+        var p = (row + x) * 4;
+        var r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+        tot++;
+        if (b > 150 && (b - r) > 40 && (b - g) > 25) blue++;
+      }
+      if (tot > 0 && blue / tot >= 0.3) rows = y + 1;
+      else break;
+    }
+    if (rows === 0) return 0;
+    return Math.min(H, Math.max(16, Math.min(rows, maxScan)));
+  }
+
+  function convertToFax(rgba, W, H, mode, threshold, binary){
+    var n = W * H;
+    var gray = new Float32Array(n);
+    var i, p;
+    // 흑백 밝기 (PIL convert("L")와 같은 Rec.601 가중치)
+    for (i = 0, p = 0; i < n; i++, p += 4){
+      gray[i] = Math.round(0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2]);
+    }
+
+    var titleH = 0;
+    if (mode === 'almayo'){
+      // 1) 품목 선택 파란 줄 탐지 및 반전
+      var x0 = W, x1 = -1, y0 = H, y1 = -1;
+      for (var y = 0; y < H; y++){
+        var row = y * W;
+        for (var x = 0; x < W; x++){
+          i = row + x; p = i * 4;
+          var r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+          if (b > 130 && (b - r) > 90 && (b - g) > 90){
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 >= 0){
+        for (y = y0; y <= y1; y++){
+          var base0 = y * W;
+          for (x = x0; x <= x1; x++){
+            i = base0 + x; p = i * 4;
+            var rg = (rgba[p] + rgba[p + 1]) / 2;
+            gray[i] = clamp(255 - rg * (255 / 225), 0, 255);
+          }
+        }
+      }
+
+      // 2) 상단 타이틀 바 반전 (이미지 맨 위에서 파란 바가 실제로 끝나는 높이를 동적으로 찾음)
+      titleH = detectTitleH(rgba, W, H);
+      if (titleH > 0){
+        var sc = titleH / REF_TITLE_H;
+        var iy0 = Math.min(titleH, Math.round(4 * sc)), iy1 = Math.min(titleH, Math.round(27 * sc));
+        var ix0 = Math.min(W, Math.round(6 * sc)), ix1 = Math.min(W, Math.round(32 * sc));
+        for (y = 0; y < titleH; y++){
+          var trow2 = y * W;
+          for (x = 0; x < W; x++){
+            i = trow2 + x; p = i * 4;
+            var trg = (rgba[p] + rgba[p + 1]) / 2;
+            var inv = clamp(255 - (trg - 135) * (255 / 95), 0, 255);
+            var dark = gray[i];
+            var tv = dark < 65 ? dark : inv;
+            if (y >= iy0 && y < iy1 && x >= ix0 && x < ix1){
+              tv = dark < 160 ? dark : 255;
+            }
+            gray[i] = tv;
+          }
+        }
+      }
+    }
+
+    // 3) 본문 폼 연회색 음영 제거
+    var bodyStart = titleH * W;
+    for (i = bodyStart; i < n; i++){
+      if (gray[i] >= threshold) gray[i] = 255;
+    }
+
+    var base = new Uint8Array(n);
+    for (i = 0; i < n; i++){
+      var gv = gray[i];
+      base[i] = gv <= 0 ? 0 : (gv >= 255 ? 255 : (gv | 0));
+    }
+
+    // 4) 2배 업스케일 + UnsharpMask + 레벨 보정
+    var outW = W * 2, outH = H * 2;
+    var up = upscale2x(base, W, H);
+    var sharp = unsharp(up, outW, outH, 1.2, 160, 3);
+    var total = outW * outH;
+    var final = new Uint8ClampedArray(total * 4);
+    for (i = 0, p = 0; i < total; i++, p += 4){
+      var v = sharp[i];
+      if (v >= LEVEL_HI){
+        v = 255;
+      } else {
+        v = (v - 35) * (220 / 185);
+        if (v < 0) v = 0; else if (v > 220) v = 220;
+      }
+      var u = v | 0;
+      if (binary) u = u >= BIN_CUT ? 255 : 0;   // 순수 흑백(2치화)
+      final[p] = u; final[p + 1] = u; final[p + 2] = u; final[p + 3] = 255;
+    }
+    return { data: final, w: outW, h: outH, titleH: titleH };
+  }
+
+  /* ================= UI flow ================= */
+
+  function showError(text){
+    els.err.textContent = text;
+    els.err.hidden = false;
+  }
+  function clearError(){
+    els.err.hidden = true;
+    els.err.textContent = '';
+  }
+
+  function applyModeUI(){
+    modeBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+    });
+    els.modeHint.textContent = MODE_HINT[state.mode];
+  }
+
+  function updateTuneVal(){
+    els.tuneVal.textContent = '배경 제거 ' + state.threshold + (state.binary ? ' · 순수 흑백' : '');
+  }
+
+  function applyThresholdUI(v){
+    state.threshold = v;
+    els.thr.value = String(v);
+    els.thrOut.textContent = String(v);
+    els.thrReset.hidden = (v === DEFAULT_T);
+    var pct = ((v - MIN_T) / (MAX_T - MIN_T) * 100).toFixed(1) + '%';
+    els.thr.style.setProperty('--pct', pct);
+    updateTuneVal();
+  }
+
+  function applyBinaryUI(b){
+    state.binary = !!b;
+    els.bw.checked = state.binary;
+    updateTuneVal();
+  }
+
+  function applyMemoUI(v){
+    state.memo = String(v == null ? '' : v);
+    if (els.memo.value !== state.memo) els.memo.value = state.memo;
+    if (state.afterUrl) els.save.download = fileNameFor(new Date(), state.memo);
+  }
+
+  function resetCopyUI(){
+    window.clearTimeout(state.copyTimer);
+    els.copyLabel.textContent = '복사하기';
+    els.copyCheck.hidden = true;
+    els.copyMsg.hidden = true;
+    els.copyMsg.textContent = '';
+  }
+
+  function showCopyFallback(){
+    els.copyMsg.textContent = '미리보기 이미지를 길게 누르거나 우클릭해 복사·저장해 주세요.';
+    els.copyMsg.hidden = false;
+  }
+
+  function copyImage(){
+    if (!state.blob || els.copy.getAttribute('aria-disabled') === 'true') return;
+    resetCopyUI();
+    if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined'){
+      showCopyFallback();
+      return;
+    }
+    var p;
+    try {
+      p = navigator.clipboard.write([new ClipboardItem({ 'image/png': state.blob })]);
+    } catch (err){
+      showCopyFallback();
+      return;
+    }
+    Promise.resolve(p).then(function(){
+      els.copyLabel.textContent = '복사됨';
+      els.copyCheck.hidden = false;
+      state.copyTimer = window.setTimeout(function(){
+        els.copyLabel.textContent = '복사하기';
+        els.copyCheck.hidden = true;
+      }, 1800);
+    }, function(){
+      showCopyFallback();
+    });
+  }
+
+  function setBusy(b){
+    state.busy = b;
+    els.previewCard.classList.toggle('busy', b);
+    if (b){
+      els.save.setAttribute('aria-disabled', 'true');
+      els.copy.setAttribute('aria-disabled', 'true');
+      els.printBtn.setAttribute('aria-disabled', 'true');
+      resetCopyUI();
+      els.pvMeta.textContent = '변환 중…';
+    }
+  }
+
+  function updateSaveLink(){
+    if (!state.afterUrl) return;
+    var name = fileNameFor(new Date(), state.memo);
+    els.save.href = state.afterUrl;
+    els.save.download = name;
+    els.save.removeAttribute('aria-disabled');
+    els.copy.removeAttribute('aria-disabled');
+    els.printBtn.removeAttribute('aria-disabled');
+  }
+
+  function updateMeta(){
+    if (!state.blob || !state.src) return;
+    els.pvMeta.textContent = '원본 ' + state.src.natW + ' × ' + state.src.natH +
+      ' → ' + state.outW + ' × ' + state.outH + ' · PNG ' + formatBytes(state.blob.size);
+  }
+
+  function scheduleConvert(delay){
+    if (!state.src) return;
+    var token = ++state.token;
+    setBusy(true);
+    window.clearTimeout(state.convTimer);
+    state.convTimer = window.setTimeout(function(){ runConvert(token); }, delay);
+  }
+
+  function runConvert(token){
+    if (token !== state.token || !state.src) return;
+    try {
+      var res = convertToFax(state.src.data, state.src.w, state.src.h, state.mode, state.threshold, state.binary);
+      if (token !== state.token) return;
+      state.lastTitleH = res.titleH || 0;
+      var oc = state.outCanvas || (state.outCanvas = document.createElement('canvas'));
+      oc.width = res.w; oc.height = res.h;
+      var octx = oc.getContext('2d');
+      octx.putImageData(new ImageData(res.data, res.w, res.h), 0, 0);
+      state.outW = res.w; state.outH = res.h;
+
+      oc.toBlob(function(blob){
+        if (token !== state.token) return;
+        if (!blob){ setBusy(false); showError('이미지를 저장용으로 만들지 못했습니다. 다시 시도해 주세요.'); return; }
+        var dataUrl = '';
+        try { dataUrl = oc.toDataURL('image/png'); } catch (err){ dataUrl = ''; }
+        if (!dataUrl || dataUrl.indexOf('data:image/png') !== 0){
+          setBusy(false);
+          showError('이미지를 저장용으로 만들지 못했습니다. 다시 시도해 주세요.');
+          return;
+        }
+        if (state.afterBlobUrl) URL.revokeObjectURL(state.afterBlobUrl);
+        state.afterBlobUrl = URL.createObjectURL(blob);
+        state.afterUrl = dataUrl;
+        state.blob = blob;
+        els.pvAfter.src = state.afterBlobUrl;
+        setBusy(false);
+        updateSaveLink();
+        updateMeta();
+      }, 'image/png');
+    } catch (err){
+      setBusy(false);
+      showError('변환 중 문제가 생겼습니다. 다른 사진으로 다시 시도해 주세요.');
+    }
+  }
+
+  function setView(v){
+    state.view = v;
+    viewBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false');
+    });
+    els.pvAfter.hidden = (v !== 'after');
+    els.pvBefore.hidden = (v !== 'before');
+  }
+
+  function toggleZoom(){
+    if (!state.src) return;
+    state.zoom = !state.zoom;
+    els.stage.classList.toggle('zoomed', state.zoom);
+    els.zoomBtn.setAttribute('aria-pressed', state.zoom ? 'true' : 'false');
+    els.zoomBtn.textContent = state.zoom ? '맞춤' : '확대';
+    if (state.zoom){
+      els.stage.scrollLeft = (els.stage.scrollWidth - els.stage.clientWidth) / 2;
+      els.stage.scrollTop = (els.stage.scrollHeight - els.stage.clientHeight) / 2;
+    } else {
+      els.stage.scrollLeft = 0;
+      els.stage.scrollTop = 0;
+    }
+  }
+
+  function loadImage(url){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function handleFile(file){
+    if (!file) return;
+    clearError();
+    if (!(file.type && file.type.indexOf('image/') === 0) &&
+        !/\.(jpe?g|png|webp|bmp|gif|heic|heif)$/i.test(file.name || '')){
+      showError('사진 파일이 아닙니다. JPG·PNG 사진을 골라 주세요.');
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    loadImage(url).then(function(img){
+      var natW = img.naturalWidth || img.width;
+      var natH = img.naturalHeight || img.height;
+      if (!natW || !natH){ URL.revokeObjectURL(url); showError('이 사진을 열 수 없습니다. 다른 사진을 골라 주세요.'); return; }
+
+      var sc = Math.min(1, MAX_SIDE / Math.max(natW, natH));
+      var sw = Math.max(1, Math.round(natW * sc));
+      var sh = Math.max(1, Math.round(natH * sc));
+      var c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      var cx = c.getContext('2d', { willReadFrequently: true });
+      cx.imageSmoothingEnabled = true;
+      cx.imageSmoothingQuality = 'high';
+      cx.drawImage(img, 0, 0, sw, sh);
+      var data;
+      try {
+        data = cx.getImageData(0, 0, sw, sh);
+      } catch (err){
+        URL.revokeObjectURL(url);
+        showError('이 사진을 읽을 수 없습니다. 다른 사진을 골라 주세요.');
+        return;
+      }
+
+      if (state.beforeUrl) URL.revokeObjectURL(state.beforeUrl);
+      state.beforeUrl = url;
+      state.src = { data: data.data, w: sw, h: sh, natW: natW, natH: natH };
+      state.blob = null;
+      els.pvBefore.src = url;
+
+      var first = els.previewCard.hidden;
+      els.previewCard.hidden = false;
+      els.tuneCard.hidden = false;
+      document.body.classList.add('has-image');
+      els.dropMain.textContent = '다른 사진 고르기';
+      if (state.zoom) toggleZoom();
+      setView('after');
+      if (first && !state.zoom){
+        try { els.previewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e){}
+      }
+      scheduleConvert(30);
+    }).catch(function(){
+      URL.revokeObjectURL(url);
+      showError('이 사진을 열 수 없습니다. 다른 사진을 골라 주세요.');
+    });
+  }
+
+  /* ---------------- events ---------------- */
+
+  els.file.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) handleFile(f);
+  });
+
+  // 드래그 앤 드롭 (페이지 어디에 놓아도 받음)
+  function hasFiles(e){
+    var t = e.dataTransfer && e.dataTransfer.types;
+    if (!t) return false;
+    for (var i = 0; i < t.length; i++) if (t[i] === 'Files') return true;
+    return false;
+  }
+  var dragDepth = 0;
+  window.addEventListener('dragenter', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    document.body.classList.add('dragging');
+  });
+  window.addEventListener('dragover', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function(e){
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) document.body.classList.remove('dragging');
+  });
+  window.addEventListener('drop', function(e){
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove('dragging');
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  // 붙여넣기로도 받음 (PC에서 캡처 후 Ctrl+V)
+  document.addEventListener('paste', function(e){
+    var items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (var i = 0; i < items.length; i++){
+      if (items[i].kind === 'file' && items[i].type.indexOf('image/') === 0){
+        var f = items[i].getAsFile();
+        if (f){ handleFile(f); break; }
+      }
+    }
+  });
+
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var m = b.getAttribute('data-mode');
+      if (m === state.mode) return;
+      state.mode = m;
+      applyModeUI();
+      putStored('fax.mode', m);
+      if (state.src) scheduleConvert(20);
+    });
+  });
+
+  viewBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
+  });
+
+  els.zoomBtn.addEventListener('click', toggleZoom);
+  els.pvAfter.addEventListener('click', toggleZoom);
+  els.pvBefore.addEventListener('click', toggleZoom);
+
+  els.thr.addEventListener('input', function(){
+    var v = parseInt(els.thr.value, 10);
+    if (isNaN(v)) return;
+    applyThresholdUI(v);
+    if (state.src) scheduleConvert(180);
+  });
+  els.thr.addEventListener('change', function(){
+    putStored('fax.threshold', String(state.threshold));
+  });
+  els.thrReset.addEventListener('click', function(){
+    applyThresholdUI(DEFAULT_T);
+    putStored('fax.threshold', String(DEFAULT_T));
+    if (state.src) scheduleConvert(30);
+  });
+
+  els.bw.addEventListener('change', function(){
+    applyBinaryUI(els.bw.checked);
+    putStored('fax.binary', state.binary ? '1' : '0');
+    if (state.src) scheduleConvert(30);
+  });
+
+  els.memo.addEventListener('input', function(){
+    state.memo = els.memo.value;
+    if (state.afterUrl) els.save.download = fileNameFor(new Date(), state.memo);
+  });
+  els.memo.addEventListener('change', function(){
+    putStored('fax.memo', els.memo.value);
+  });
+
+  els.printBtn.addEventListener('click', function(){
+    if (!state.afterUrl || els.printBtn.getAttribute('aria-disabled') === 'true') return;
+    if (state.view !== 'after') setView('after');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.setTimeout(function(){ window.print(); }, 30);
+  });
+
+  els.save.addEventListener('click', function(e){
+    if (!state.afterUrl || els.save.getAttribute('aria-disabled') === 'true'){
+      e.preventDefault();
+      return;
+    }
+    // 날짜가 바뀌었을 수 있으니 저장 직전에 파일 이름을 오늘 날짜로 맞춤
+    els.save.download = fileNameFor(new Date(), state.memo);
+  });
+
+  els.copy.addEventListener('click', copyImage);
+
+  /* ---------------- init ---------------- */
+  (function init(){
+    var sm = getStored('fax.mode');
+    if (sm === 'almayo' || sm === 'doc') state.mode = sm;
+    var st = parseInt(getStored('fax.threshold'), 10);
+    if (isNaN(st) || st < MIN_T || st > MAX_T) st = DEFAULT_T;
+    applyModeUI();
+    applyThresholdUI(st);
+    applyBinaryUI(getStored('fax.binary') === '1');
+    applyMemoUI(getStored('fax.memo') || '');
+    setView('after');
+  })();
+
+  // 테스트용 (실사용에는 영향 없음)
+  window.__fax = {
+    state: state,
+    convertToFax: convertToFax,
+    detectTitleH: detectTitleH,
+    handleFile: handleFile
+  };
+})();
+</script>
+</body>
+</html>
